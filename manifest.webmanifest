@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "Cookie Lookie",
+  "short_name": "Cookie Lookie",
+  "description": "A searchable box of cookie, bar and ball recipes, with favorites and a shopping list.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8c9d2",
+  "theme_color": "#f8c9d2",
+  "categories": ["food", "lifestyle"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Favorites", "url": "./#favorites", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Shopping list", "url": "./#shopping-list", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}
