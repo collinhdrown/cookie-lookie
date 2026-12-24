@@ -1,6 +1,6 @@
 # Cookie Lookie
 
-A searchable cookie recipe box: 1050 cookies, bars and balls, each with a link to the original recipe. Search by typing, narrow down with the categories, save favorites and sort them into named folders, and tap ingredients to build a shopping list you can copy or send.
+A searchable cookie recipe box: 1100 cookies, bars and balls, each with a link to the original recipe. Search by typing, narrow down with the categories, save favorites and sort them into named folders, and tap ingredients to build a shopping list you can copy or send.
 
 ## Put it online with GitHub Pages
 
