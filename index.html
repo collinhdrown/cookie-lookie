@@ -59,7 +59,7 @@ select{appearance:none;-webkit-appearance:none;border:1.6px solid var(--ink);bor
 .bar button{position:absolute;right:2px;top:1px;width:44px;height:44px;border:0;border-radius:50%;background:none;font-size:26px;line-height:1}
 .mine{display:flex;gap:8px}.mine .btn{position:relative;padding:0 16px;height:44px}
 .mine .n{-webkit-text-stroke:0;position:absolute;top:-6px;right:-5px;min-width:21px;height:21px;padding:0 5px;border-radius:99px;background:var(--ink);color:var(--paper);box-shadow:0 0 0 1.5px var(--paper);font-size:13.5px;line-height:21px;text-align:center}.mine .n[data-n="0"]{display:none}
-@media(max-width:760px){.mine .word{display:none}.mine .btn{width:44px;padding:0;justify-content:center}.bar input{padding:0 8px 0 42px}.bar input:not(:placeholder-shown){padding-right:44px}}
+@media(max-width:760px){.mine .word{display:none}.mine .btn{width:44px;padding:0;justify-content:center}.bar input{padding:0 8px 0 42px}.bar input::placeholder{font-size:17px}.bar input:not(:placeholder-shown){padding-right:44px}}
 .chip{min-height:44px;padding:6px 15px;border:1.6px solid var(--ink);border-radius:99px;background:none;font-size:17px;display:inline-flex;align-items:center;text-align:left;line-height:1.2}
 @media(max-height:520px){.find{position:static}}
 </style>
