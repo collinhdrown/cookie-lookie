@@ -527,7 +527,7 @@ let from='all';
 const away=v=>!!byId[v]||v==='shopping-list'; // pages that cover the cookie grid
 const route=first=>{const h=decodeURIComponent(location.hash.slice(1)),r=byId[h],was=view,next=r||h==='favorites'||h==='shopping-list'?h:'all',list=!away(next);
 if(was&&!away(was)&&!list){st.y=scrollY;st.of=was}view=next;if(!r){from=view;paintAll=()=>{}}undo=null;shut();
-for(const i of['list','find','filters'])$(i).hidden=!list;$('rec').hidden=!r;$('shop').hidden=view!=='shopping-list';$('favlink').classList.toggle('on',view==='favorites');$('shoplink').classList.toggle('on',view==='shopping-list');
+for(const i of['list','find','filters'])$(i).hidden=!list;$('rec').hidden=!r;for(const i of document.querySelectorAll('.top,.twine'))i.hidden=!!r;$('shop').hidden=view!=='shopping-list';$('favlink').classList.toggle('on',view==='favorites');$('shoplink').classList.toggle('on',view==='shopping-list');
 document.title=r?`${r.name} · Cookie Lookie`:view==='shopping-list'?'Shopping list · Cookie Lookie':'Cookie Lookie';
 if(list){draw();scrollTo(0,first||away(was)&&st.of===view?st.y:0);return}if(r)recipe(r);else shop();scrollTo(0,0);if(!first)$(r?'rec':'shop').focus({preventScroll:true})};
 const snap=()=>window.claude?.hot?.snapshot?.(()=>({q:st.q,pick:st.pick,sort:st.sort,y:away(view)?st.y:scrollY,of:st.of,bag}));
