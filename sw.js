@@ -1,22 +1,19 @@
 // Lets Cookie Lookie open from the home screen with no internet.
-// The page and every recipe are saved on the first visit. Photos are saved as they are seen.
+// The page and every recipe are saved on the first visit. Cookie pictures are saved as they are seen, and the page draws any that are missing.
 // Each time the app opens it looks for a newer page and newer recipes, and shows them the next time it opens,
 // so there is nothing to change in this file when you edit a recipe.
-const SHELL = 'cookie-lookie-shell-2', PHOTOS = 'cookie-lookie-photos-1';
+const SHELL = 'cookie-lookie-shell-3', PICTURES = 'cookie-lookie-drawings-1';
 const FILES = [
   './',
   'recipes.json',
   'manifest.webmanifest',
   'fonts/fonts.css',
-  'fonts/baloo-2-latin-700-normal.woff2',
-  'fonts/baloo-2-latin-800-normal.woff2',
-  'fonts/baloo-2-latin-ext-700-normal.woff2',
-  'fonts/baloo-2-latin-ext-800-normal.woff2',
-  'fonts/figtree-latin-400-normal.woff2',
-  'fonts/figtree-latin-700-normal.woff2',
-  'fonts/figtree-latin-ext-400-normal.woff2',
-  'fonts/figtree-latin-ext-700-normal.woff2',
-  'fonts/pacifico-latin-400-normal.woff2',
+  'fonts/book.woff2',
+  'fonts/numbers.woff2',
+  'fonts/hand.woff2',
+  'art/title.webp',
+  'art/counter.webp',
+  'art/paper.webp',
   'icons/apple-touch-icon.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
@@ -35,7 +32,7 @@ self.addEventListener('install', e => e.waitUntil(save(FILES, 'reload').then(() 
 
 self.addEventListener('activate', e => e.waitUntil((async () => {
   // Only tidy up our own boxes: other sites at the same github.io address share this storage.
-  for (const k of await caches.keys()) if (k.startsWith('cookie-lookie-') && k !== SHELL && k !== PHOTOS) await caches.delete(k);
+  for (const k of await caches.keys()) if (k.startsWith('cookie-lookie-') && k !== SHELL && k !== PICTURES) await caches.delete(k);
   await self.clients.claim();
 })()));
 
@@ -49,13 +46,13 @@ self.addEventListener('fetch', e => {
     e.waitUntil(save(['./', 'recipes.json'], 'no-cache').catch(() => {}));
     return;
   }
-  if (path.startsWith('photos/')) {
+  if (path.startsWith('drawings/')) {
     e.respondWith((async () => {
-      const box = await caches.open(PHOTOS), old = await box.match(request);
-      const fresh = fetch(request).then(async r => { if (r.ok) await box.put(request, r.clone()); return r; });
-      if (!old) return fresh;
-      e.waitUntil(fresh.catch(() => {}));
-      return old;
+      const box = await caches.open(PICTURES), old = await box.match(request);
+      if (old) return old;
+      const r = await fetch(request);
+      if (r.ok) e.waitUntil(box.put(request, r.clone()));
+      return r;
     })());
     return;
   }
