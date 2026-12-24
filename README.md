@@ -1,6 +1,6 @@
 # Cookie Lookie
 
-A searchable cookie recipe box: 1050 cookies, bars and balls, each with a link to the original recipe. Search by typing, narrow down with the categories, save favorites, and tap ingredients to build a shopping list.
+A searchable cookie recipe box: 1050 cookies, bars and balls, each with a link to the original recipe. Search by typing, narrow down with the categories, save favorites and sort them into named folders, and tap ingredients to build a shopping list you can copy or send.
 
 ## Put it online with GitHub Pages
 
@@ -20,7 +20,7 @@ Cookie Lookie is a progressive web app. Once it is online, open its address on t
 
 It gets its own icon, opens full screen, and works with no internet. All the recipes are saved on the phone the first time it opens. Cookie pictures are saved as they are seen, and the app draws any that aren't saved yet by itself.
 
-Add it to the home screen before saving favorites. On an iPhone the home screen app keeps its own favorites and shopping list, apart from Safari's.
+Add it to the home screen before saving favorites. On an iPhone the home screen app keeps its own favorites, folders and shopping list, apart from Safari's.
 
 `manifest.webmanifest` holds the app's name, colors and icons, `sw.js` makes it work with no internet, and `icons` and `fonts` go with them. The fonts are free to share, and their licenses are in `fonts/LICENSE.txt`.
 

@@ -111,6 +111,20 @@ input[type=checkbox]{appearance:none;-webkit-appearance:none;width:22px;height:2
 .tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:14px}
 .tools h2{font-size:clamp(22px,2.6vw,27px);margin-right:auto}
 .tools select{height:44px;min-width:168px}.tools label span{font-size:16px;margin-right:3px}
+.folders{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.folders a,.folders button{min-height:42px;max-width:100%;padding:4px 15px;border:1.6px solid var(--ink);border-radius:99px;background:var(--paper);font-size:17px;line-height:1.2;text-align:left;text-decoration:none;display:inline-flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.folders a[aria-current]{background:var(--ink);color:var(--paper)}.folders small{font-size:15px}.folders button{border-style:dashed;background:none}
+.fold{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.tidy{display:flex;flex-wrap:wrap;gap:0 16px;margin:-12px 0 6px -6px;font-size:17px}
+.folders[hidden],.tidy[hidden]{display:none}
+.tuck{position:absolute;z-index:1;top:2px;left:2px;width:46px;height:46px;border:0;border-radius:50%;background:none;display:none;place-items:center}.favs .tuck{display:grid}
+.tuck .fold{width:26px;height:26px}.tuck[aria-pressed=true] .fold path:first-child{fill:currentColor}
+dialog{width:min(440px,calc(100vw - 28px));max-height:min(640px,80vh);max-height:min(640px,80dvh);margin:clamp(20px,11vh,110px) auto auto;padding:0;border:1.8px solid var(--ink);border-radius:20px;background:var(--paper);color:var(--ink);box-shadow:0 14px 40px #22315f55;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#141c3999}
+.askhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:18px 10px 0 22px}.askhead h2{font-size:28px;line-height:1.12;padding-top:6px;overflow-wrap:anywhere}.askhead .x{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;font-size:28px;line-height:1}
+dialog p{margin:6px 22px 0;line-height:1.4}dialog .opts{margin-top:8px;padding:0 12px 6px;flex:1 1 auto}dialog .acts{padding:14px 22px 20px}
+dialog form label{display:block;margin:12px 22px 6px}dialog form input{display:block;width:calc(100% - 44px);margin:0 22px;height:48px;padding:0 16px;border:2px solid var(--ink);border-radius:14px;background:var(--paper);font-size:18px}
+dialog .oops:empty{display:none}
 .picked{display:flex;flex-wrap:wrap;gap:8px;margin:-2px 0 14px}.picked:empty{display:none}
 .picked button{min-height:40px;border:1.6px solid var(--ink);border-radius:99px;background:var(--paper);padding:3px 14px;font-size:17px}
 .picked .all{border:0;background:none;padding-inline:6px;text-decoration:underline;text-underline-offset:3px}
@@ -128,10 +142,10 @@ input[type=checkbox]{appearance:none;-webkit-appearance:none;width:22px;height:2
 </style>
 <main class="wrap">
 <div class="main" id="list">
-<section aria-label="Cookies"><div class="tools"><h2 id="count" aria-live="polite">Opening the cookie box…</h2>
+<section aria-label="Cookies"><nav class="folders" id="folders" aria-label="Folders" hidden></nav><div class="tools"><h2 id="count" aria-live="polite">Opening the cookie box…</h2>
 <button class="btn" id="lucky" type="button">Surprise me</button>
 <label><span>Sort by</span> <select id="sort"><option value="az">A to Z</option><option value="quick">Quickest recipes</option><option value="easy">Easiest to make</option><option value="few">Fewest ingredients</option></select></label></div>
-<div class="picked" id="picked"></div><ul class="grid" id="grid"></ul><div class="empty" id="empty" hidden></div></section>
+<div class="tidy" id="tidy" hidden></div><div class="picked" id="picked"></div><ul class="grid" id="grid"></ul><div class="empty" id="empty" hidden></div></section>
 </div>
 
 <style>
@@ -174,6 +188,7 @@ input[type=checkbox]{appearance:none;-webkit-appearance:none;width:22px;height:2
 </style>
 <section class="shop" id="shop" aria-label="Shopping list" hidden tabindex="-1"></section>
 </main>
+<dialog id="ask" aria-labelledby="askh"></dialog>
 
 <script>
 {
@@ -286,16 +301,51 @@ const tell=(i,n)=>{$(i).textContent=$(i).dataset.n=n};
 const paintBag=()=>{tell('shopn',lines().filter(l=>!l.got).length);for(const b of document.querySelectorAll('.add'))b.setAttribute('aria-pressed',inBag(b.dataset.r,b.dataset.t,+b.dataset.n));paintAll();if(view==='shopping-list')shop()};
 let paintAll=()=>{};
 
+/* ---- folders inside favorites: {id, name, ids: the cookies in it}. A cookie can be in several. Taking the heart off a cookie hides it from its folders too ---- */
+const LF='cookie-lookie-folders',SHELF='favorite-folders',tidyShelf=b=>({at:+b?.at||0,list:(Array.isArray(b?.list)?b.list:[]).filter(f=>f&&typeof f.id==='string'&&typeof f.name==='string').map(f=>({id:f.id,name:f.name.slice(0,40),ids:[...new Set((Array.isArray(f.ids)?f.ids:[]).filter(i=>typeof i==='string'))]}))});
+let shelf={at:0,list:[]},folder='',shelving=0;try{shelf=tidyShelf(JSON.parse(localStorage.getItem(LF)))}catch{}
+const stowShelf=()=>{try{localStorage.setItem(LF,JSON.stringify(shelf))}catch{}snap()};
+const sendShelf=()=>{if(!cloud||shelving)return;shelving=1;const b=shelf;cloud.doc(SHELF).set({at:b.at,list:b.list}).then(()=>{shelving=0;if(shelf.at!==b.at)sendShelf()},()=>{shelving=0})};
+const paintShelf=()=>{for(const b of document.querySelectorAll('[data-tuck]'))paintTuck(b);if(view==='favorites')draw()};
+const setShelf=list=>{shelf={at:Math.max(Date.now(),shelf.at+1),list};stowShelf();sendShelf();paintShelf()};
+const folderOf=id=>shelf.list.find(f=>f.id===id),holding=id=>shelf.list.filter(f=>f.ids.includes(id)),inside=f=>f.ids.filter(i=>fav.has(i)&&byId[i]);
+const put=(f,id,on)=>setShelf(shelf.list.map(x=>x.id===f?{...x,ids:on?[...new Set([...x.ids,id])]:x.ids.filter(i=>i!==id)}:x));
+const FOLD='<svg class="fold" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.500V6.200Q3 5 4.200 5H9.200L11.400 7.600H19.800Q21 7.600 21 8.800V18.500Q21 19.700 19.800 19.700H4.200Q3 19.700 3 18.500Z"/><path d="M3 11.200H21"/></svg>';
+// the button on a recipe says where the cookie is; the one on a card is just the folder
+const paintTuck=b=>{const id=b.dataset.tuck,l=holding(id);if(b.classList.contains('tuck')){b.setAttribute('aria-pressed',String(!!l.length));return}b.hidden=!fav.has(id);b.lastChild.textContent=!l.length?'Put in a folder':l.length===1?'In '+l[0].name:`In ${l.length} folders`};
+const tuckBtn=(r,card)=>{const b=el('button',{type:'button',class:card?'tuck':'btn','data-tuck':r.id});b.innerHTML=FOLD;if(card)b.setAttribute('aria-label',`Folders for ${r.name}`);else b.append(el('span'));b.onclick=()=>tuckIn(r);paintTuck(b);return b};
+
+/* ---- the small window for naming and filling folders ---- */
+const askBox=$('ask'),askFor=(title,...kids)=>{const x=el('button',{type:'button',class:'x','aria-label':'Close'},'×');x.onclick=()=>askBox.close();askBox.replaceChildren(el('div',{class:'askhead'},el('h2',{id:'askh'},title),x),...kids);if(!askBox.open)askBox.showModal()};
+askBox.onclick=e=>{if(e.target===askBox)askBox.close()};
+const btn=(text,full,go)=>{const b=el('button',{type:'button',class:full?'btn full':'btn'},text);b.onclick=go;return b};
+const tickRow=(text,n,on,go)=>{const c=el('input',{type:'checkbox',checked:on}),num=el('small',{},n);c.onchange=()=>{go(c.checked,num)};return el('label',{},c,el('span',{},text),num)};
+const nameIt=(f,then)=>{const i=el('input',{id:'fname',type:'text',maxlength:'40',autocomplete:'off',enterkeyhint:'done',placeholder:'Christmas party'}),oops=el('p',{class:'oops',role:'alert'}),ok=el('button',{type:'submit',class:'btn full'},f?'Save name':'Make folder'),form=el('form',{},el('label',{for:'fname'},f?'New name':'What is it for?'),i,oops,el('div',{class:'acts'},ok,btn('Cancel',0,()=>askBox.close())));i.value=f?.name||'';
+form.onsubmit=e=>{e.preventDefault();const name=i.value.trim().replace(/\s+/g,' ');if(!name){oops.textContent='Type a name first.';i.focus();return}if(shelf.list.some(x=>x!==f&&x.id!==f?.id&&plain(x.name)===plain(name))){oops.textContent=`You already have a folder called ${name}.`;i.focus();return}then(name)};
+askFor(f?'Rename folder':'New folder',form);i.focus();i.select()};
+const newFolder=then=>nameIt(null,name=>{const f={id:'f'+Date.now().toString(36),name,ids:[]};setShelf([...shelf.list,f]);then(f)});
+// from a cookie: which folders is it in?
+const tuckIn=r=>{const start=()=>newFolder(f=>{put(f.id,r.id,1);tuckIn(r)});if(!shelf.list.length)return start();
+askFor('Put in a folder',el('p',{},r.name),el('div',{class:'opts'},...shelf.list.map(f=>tickRow(f.name,inside(f).length,f.ids.includes(r.id),(on,num)=>{put(f.id,r.id,on);num.textContent=inside(folderOf(f.id)).length}))),el('div',{class:'acts'},btn('Done',1,()=>askBox.close()),btn('New folder',0,start)))};
+// from a folder: which favorites go in it?
+const fillFolder=f=>{const mine=R.filter(r=>fav.has(r.id));askFor(`Add cookies to ${f.name}`,el('p',{},'Pick from your favorites.'),el('div',{class:'opts'},...mine.map(r=>tickRow(r.name,'',folderOf(f.id).ids.includes(r.id),on=>put(f.id,r.id,on)))),el('div',{class:'acts'},btn('Done',1,()=>askBox.close())))};
+const paintFolders=()=>{const row=$('folders'),tidy=$('tidy'),on=view==='favorites',f=folderOf(folder),was=row.contains(document.activeElement)?document.activeElement.dataset.k:null;row.hidden=!on||!fav.size&&!shelf.list.length;tidy.hidden=!on||!f;if(!on)return;
+const tab=(k,name,n)=>{const a=el('a',{href:'#favorites'+(k?'/'+k:''),'data-k':k});if(k)a.innerHTML=FOLD;a.append(el('span',{},name),el('small',{},n));if(k===folder)a.setAttribute('aria-current','page');return a},plus=el('button',{type:'button','data-k':'+'},'+ New folder');
+plus.onclick=()=>newFolder(f=>{location.hash='favorites/'+f.id;fav.size?fillFolder(f):askBox.close()});
+row.replaceChildren(...(shelf.list.length?[tab('','All favorites',[...fav].filter(i=>byId[i]).length),...shelf.list.map(f=>tab(f.id,f.name,inside(f).length))]:[]),plus);if(was!=null)[...row.children].find(a=>a.dataset.k===was)?.focus({preventScroll:true});
+if(f){const link=(text,go)=>{const b=el('button',{type:'button',class:'link'},text);b.onclick=go;return b};tidy.replaceChildren(...(fav.size?[link('Add cookies',()=>fillFolder(f))]:[]),link('Rename',()=>nameIt(f,name=>{setShelf(shelf.list.map(x=>x.id===f.id?{...x,name}:x));askBox.close()})),
+link('Delete folder',()=>askFor(`Delete ${f.name}?`,el('p',{},'The cookies in it stay in your favorites.'),el('div',{class:'acts'},btn('Delete folder',1,()=>{askBox.close();setShelf(shelf.list.filter(x=>x.id!==f.id));location.hash='favorites'}),btn('Keep it',0,()=>askBox.close())))))}};
+
 /* ---- favorites: kept on this device, and in the viewer's own Claude storage when the page runs there ---- */
 const LS='cookie-lookie-favorites',LP='cookie-lookie-unsynced';let wait={},cloud=null;
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},keep=()=>{try{localStorage.setItem(LS,JSON.stringify([...fav]));localStorage.setItem(LP,JSON.stringify(wait))}catch{}};
 fav=new Set(load(LS,[]));wait=load(LP,{});
 const send=id=>{if(!cloud)return;const on=fav.has(id),d=cloud.doc(id);(on?d.set({at:Date.now()}):d.delete()).then(()=>{if(fav.has(id)===on){delete wait[id];keep()}},()=>{})};
 const toggleFav=id=>{fav.has(id)?fav.delete(id):fav.add(id);wait[id]=1;keep();send(id);paintFav(id);if(view==='favorites')draw()};
-const paintFav=id=>{document.querySelectorAll(id?`[data-f="${id}"]`:'[data-f]').forEach(b=>{const on=fav.has(b.dataset.f);b.setAttribute('aria-pressed',on);if(b.dataset.say)b.lastChild.textContent=on?'Saved to favorites':'Save to favorites'});tell('favn',[...fav].filter(i=>byId[i]).length)};
+const paintFav=id=>{document.querySelectorAll(id?`[data-f="${id}"]`:'[data-f]').forEach(b=>{const on=fav.has(b.dataset.f);b.setAttribute('aria-pressed',on);if(b.dataset.say)b.lastChild.textContent=on?'Saved to favorites':'Save to favorites'});for(const b of document.querySelectorAll('[data-tuck]'))paintTuck(b);tell('favn',[...fav].filter(i=>byId[i]).length)};
 (async()=>{try{const db=await window.claude?.use?.('db');if(!db)return;const u=await window.claude.use('user'),me=await u?.id();if(!me)return;const c=db.collection('data/users/'+me);
-c.onSnapshot(s=>{if(s.metadata?.fromCache)return;const kept=s.docs.find(d=>d.id===BAG)?.data(),got=new Set(s.docs.map(d=>d.id).filter(i=>i!==BAG));if(!cloud){cloud=c;for(const i of fav)if(!got.has(i))wait[i]=1}
-const next=new Set(got);for(const i in wait)fav.has(i)?next.add(i):next.delete(i);fav=next;keep();for(const i in wait)send(i);paintFav();if(view==='favorites')draw();if(kept?.at>bag.at){bag=tidy(kept);stow();paintBag()}else if(bag.at>(kept?.at||0))sendBag()},()=>{})}catch{}})();
+c.onSnapshot(s=>{if(s.metadata?.fromCache)return;const kept=s.docs.find(d=>d.id===BAG)?.data(),got=new Set(s.docs.map(d=>d.id).filter(i=>i!==BAG&&i!==SHELF));if(!cloud){cloud=c;for(const i of fav)if(!got.has(i))wait[i]=1}
+const next=new Set(got);for(const i in wait)fav.has(i)?next.add(i):next.delete(i);fav=next;keep();for(const i in wait)send(i);paintFav();if(view==='favorites')draw();if(kept?.at>bag.at){bag=tidy(kept);stow();paintBag()}else if(bag.at>(kept?.at||0))sendBag();const cab=s.docs.find(d=>d.id===SHELF)?.data();if(cab?.at>shelf.at){shelf=tidyShelf(cab);stowShelf();paintShelf()}else if(shelf.at>(cab?.at||0))sendShelf()},()=>{})}catch{}})();
 
 /* ---- search ---- */
 const PHRASES=[[/\b(non|no|without)[\s-]*dairy\b|\bdairy[\s-]*free\b/g,'diet','Dairy-free'],[/\bnut[\s-]*free\b|\b(no|without)[\s-]*nuts?\b/g,'diet','Nut-free'],[/\bpeanut[\s-]*free\b|\b(no|without)[\s-]*peanuts?\b/g,'diet','Peanut-free'],[/\bgluten[\s-]*free\b|\bgf\b/g,'diet','Gluten-free'],[/\begg[\s-]*free\b|\beggless\b|\b(no|without)[\s-]*eggs?\b/g,'diet','Egg-free'],[/\bno[\s-]*bak(e|ed|ing)\b/g,'extra','No baking'],[/\b(few|fewer|fewest|five|5|three|3)[\s-]*ingredients?\b/g,'extra','Few ingredients (5 or fewer)'],[/\b(easy|easiest|simple)\b/g,'level','Easy'],[/\b(quick|fast)\b/g,'timeTag','30 minutes or less']];
@@ -557,7 +607,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&opened){e.preventDefault();s
 // A click that closes a dropdown should not also open the cookie underneath
 let hush=0;addEventListener('pointerdown',e=>{hush=0;if(opened&&!DD[opened].wrap.contains(e.target)){hush=$('grid').contains(e.target);shut()}});
 addEventListener('click',e=>{if(hush){hush=0;e.preventDefault();e.stopPropagation()}},true);addEventListener('resize',place);
-const draw=()=>{const p=parse(st.q),only=view==='favorites',base=R.filter(r=>(!only||fav.has(r.id))&&(r._s=score(r,p)));
+const draw=()=>{const p=parse(st.q),only=view==='favorites',here=only&&folderOf(folder),base=R.filter(r=>(!only||fav.has(r.id)&&(!here||here.ids.includes(r.id)))&&(r._s=score(r,p)));
 const hit=base.filter(r=>passes(r));const typed=p.t.length;
 hit.sort((a,b)=>st.sort==='quick'?a.time-b.time:st.sort==='easy'?HARD.indexOf(a.level)-HARD.indexOf(b.level)||a.time-b.time:st.sort==='few'?a.n-b.n||a.time-b.time:(typed?b._s-a._s:0)||a._o-b._o);
 // A choice stays on the menu only if picking it (with everything else picked) would still leave a cookie
@@ -568,18 +618,20 @@ const c=st.pick[k]?.length||0;d.badge.hidden=!c;d.badge.textContent=c;d.btn.clas
 if(DD.more){const c=GROUPS.reduce((t,[k])=>t+(inMore(k)?st.pick[k]?.length||0:0),0),d=DD.more;d.badge.hidden=!c;d.badge.textContent=c;d.btn.classList.toggle('on',!!c);d.btn.setAttribute('aria-label',d.name+(c?`, ${c} picked`:''));d.foot.hidden=!c}
 for(const r of hit){let why='';if(typed)for(const w of p.t)if(!has(r._n,w)&&!has(r._t,w)){const f=r.ingredients.flatMap(g=>g[1]).find(i=>has(words(i),w));if(f){why='Has '+f.replace(/^[\d\s/–.-]*(to [\d\s/]+)?(large |heaping |scant )?(cups?|teaspoons?|tablespoons?|oz|ounces?|lb|pounds?|sticks?|cans?|boxe?s?|packages?)?\s*(plus [\d\s/]+ \w+ )?(\([^)]*\)\s*)?(of )?/i,'').split(/[,(]/)[0].trim().toLowerCase();break}}
 cards[r.id]._p.textContent=why||(st.sort==='few'?[r.n+' ingredients',mins(r.time)]:st.sort==='easy'?[r.level,mins(r.time)]:[mins(r.time),r.form,r.texture[0]]).join('\u00a0· ')}
+$('grid').classList.toggle('favs',only);if(only)for(const r of hit){const b=cards[r.id].querySelector('.tuck');b?paintTuck(b):cards[r.id].append(tuckBtn(r,1))}paintFolders();
 $('grid').replaceChildren(...hit.map(r=>cards[r.id]));
-const n=hit.length,word=n===1?'cookie':'cookies';$('count').textContent=only?(n?`${n} favorite ${word}`:'Favorites'):n===R.length?`All ${n} cookies`:`${n} ${word}`;
+const n=hit.length,word=n===1?'cookie':'cookies';$('count').textContent=here?(n?`${n} ${word}`:here.name):only?(n?`${n} favorite ${word}`:'Favorites'):n===R.length?`All ${n} cookies`:`${n} ${word}`;
 const pk=$('picked');pk.replaceChildren(...Object.entries(st.pick).flatMap(([k,a])=>a.map(v=>{const b=el('button',{type:'button','aria-label':`Remove filter ${label(k,v)}`},label(k,v)+' ×');b.onclick=()=>togglePick(k,v);return b})));
 if(count()){const b=el('button',{type:'button',class:'all'},'Clear filters');b.onclick=()=>{st.pick={};draw()};pk.append(b)}
 $('clearq').hidden=!st.q;$('lucky').hidden=n<2;
-const e=$('empty');e.hidden=!!n;if(!n){const none=only&&!fav.size;const b=el('button',{type:'button',class:'btn full'},none?'See all cookies':'Clear search and filters');b.onclick=()=>{if(none)location.hash='all';else{st.q=$('q').value='';st.pick={};draw()}};
+const e=$('empty');e.hidden=!!n;if(!n&&here&&fav.size&&!inside(here).length)e.replaceChildren(el('h3',{},'Nothing in here yet'),el('p',{},'Pick from your favorites, or open a cookie you have saved and put it in this folder.'),btn('Add cookies',1,()=>fillFolder(here)));
+else if(!n){const none=only&&!fav.size;const b=el('button',{type:'button',class:'btn full'},none?'See all cookies':'Clear search and filters');b.onclick=()=>{if(none)location.hash='all';else{st.q=$('q').value='';st.pick={};draw()}};
 e.replaceChildren(el('h3',{},none?'No favorites yet':'No cookies match that'),el('p',{},none?'Tap the heart on any cookie to keep it here.':st.q?`Nothing fits “${st.q}”${count()?' with these filters':''}. Try one word, like lemon or oat.`:'Try taking off a filter.'),b)}
 snap()};
 
 /* ---- recipe ---- */
 const recipe=r=>{const a=$('rec'),fig=el('figure',{},el('div',{class:'big'},pic(r,1)));
-const fact=(t,d,s)=>el('div',{},el('dt',{},t),el('dd',{},d,s?el('small',{},s):null)),back=el('a',{class:'btn back',href:'#'+from},from==='favorites'?'← Back to favorites':from==='shopping-list'?'← Back to shopping list':'← Back to cookies');
+const fact=(t,d,s)=>el('div',{},el('dt',{},t),el('dd',{},d,s?el('small',{},s):null)),back=el('a',{class:'btn back',href:'#'+from},from==='favorites'?'← Back to favorites':from.startsWith('favorites/')?'← Back to '+(folderOf(from.slice(10))?.name||'favorites'):from==='shopping-list'?'← Back to shopping list':'← Back to cookies');
 const seen={},adds=[],ing=el('div',{class:'ing'},el('h3',{},'Ingredients'),el('p',{},'Tap what you need to put it on your shopping list.')),every=el('button',{type:'button',class:'btn'}),open=el('a',{class:'btn full',href:'#shopping-list'}),shown=[],pick=el('select',{id:'batch'}),tip=el('p',{class:'tip',role:'status'});let k=sizeOf(r.id);
 for(const[v,l]of SIZES)pick.append(new Option(l,v,v===1,v===k));ing.children[0].after(el('label',{class:'batch',for:'batch'},'Batch size',pick),tip);ing.append(el('div',{class:'acts'},every,open));const mine=(t,n)=>({r:r.id,t,n,x:0,...(k===1?{}:{k})});
 for(const[g,items]of r.ingredients){if(g)ing.append(el('h4',{},g));ing.append(el('ul',{},...items.map(t=>{const n=seen[t]=(seen[t]??-1)+1,mark=el('i'),b=el('button',{type:'button',class:'add','data-r':r.id,'data-t':t,'data-n':String(n),'aria-pressed':String(inBag(r.id,t,n))},shown[shown.length]=el('span'),mark);mark.innerHTML=PLUS;adds.push([t,n]);
@@ -595,7 +647,7 @@ pick.onchange=()=>{k=SIZE[r.id]=+pick.value;size();if(bag.items.some(i=>i.r===r.
 const tags=GROUPS.filter(([k])=>!['diet','timeTag','level'].includes(k)).flatMap(([k])=>vals(r,k).map(v=>{const b=el('button',{type:'button',class:'chip'},label(k,v));b.onclick=()=>{st.q=$('q').value='';st.pick={[k]:[v]};st.y=0;location.hash='all'};return b}));
 a.replaceChildren(back,el('div',{class:'sheet'},el('div',{class:'hero'},fig,el('div',{class:'about'},el('h2',{},r.name),r.also?el('p',{class:'aka'},'Also called '+r.also):null,
 el('dl',{class:'facts'},fact(r.timeEst?'Takes about':'Takes',mins(r.time),[r.timeNote,r.timeEst?'Estimated from the steps':''].filter(Boolean).join('. ')),made,fact('Difficulty',r.level),fact('Texture',r.texture.join(', ')),fact('Contains',r.has.length?r.has.join(', ').replace(/^./,c=>c.toUpperCase()):'No dairy, eggs or nuts')),
-el('div',{class:'acts'},heart(r,1),el('a',{class:'btn full',href:r.url,target:'_blank',rel:'noopener'},'See the original recipe')))),el('div',{class:'cook'},ing,steps),el('div',{class:'tags'},el('h3',{},'Find more like this'),el('div',{},...tags))));paintFav(r.id)};
+el('div',{class:'acts'},heart(r,1),el('a',{class:'btn full',href:r.url,target:'_blank',rel:'noopener'},'See the original recipe'),tuckBtn(r)))),el('div',{class:'cook'},ing,steps),el('div',{class:'tags'},el('h3',{},'Find more like this'),el('div',{},...tags))));paintFav(r.id)};
 
 /* ---- shopping list page ---- */
 const cookieOf=i=>byId[i.r]?byId[i.r].name+(i.k?` (${sizeName(i.k)})`:''):'',plainList=()=>{const todo=lines().filter(l=>!l.got),who=[...new Set(todo.flatMap(l=>l.l.map(cookieOf)))].filter(Boolean);
@@ -605,8 +657,10 @@ const shop=(note='')=>{const box=$('shop'),all=lines(),todo=all.filter(l=>!l.got
 if(!all.length){const say=el('p',{class:'say',role:'status'},note);if(undo){const u=undo,b=el('button',{type:'button',class:'link'},'Undo');b.onclick=()=>{undo=null;setBag(u)};say.append(' ',b)}
 box.replaceChildren(back,el('div',{class:'sheet'},el('h2',{},'Shopping list'),say,el('p',{class:'sum'},'Nothing on the list yet. Open a cookie and tap the ingredients you need.'),el('a',{class:'btn full',href:'#all'},'See all cookies')));return}
 const text=plainList(),say=el('p',{class:'say',role:'status'},note),area=el('textarea',{readonly:'',id:'listtext','aria-label':'Your list as text',hidden:true});area.value=text;
-const copy=async m=>{try{await navigator.clipboard.writeText(text);say.textContent=m}catch{area.hidden=false;area.focus();area.select();say.textContent='Copy the list from the box below, then paste it where you need it.'}};
-const cp=el('button',{type:'button',class:'btn full'},'Copy list');cp.onclick=()=>copy('Copied. You can paste it into a text, an email or a note.');
+// Copies the list. On a phone the usual share menu opens as well, to send it to someone or keep it in Notes
+const phone=!!navigator.share&&matchMedia('(pointer:coarse)').matches,cp=el('button',{type:'button',class:'btn full'},phone?'Copy or send list':'Copy list');
+cp.onclick=async()=>{const copied=(navigator.clipboard?.writeText(text)??Promise.reject()).then(()=>{say.textContent='Copied';return 1},()=>0),sent=phone?navigator.share({title:'Shopping list',text}).then(()=>1,e=>e.name==='AbortError'):0;
+if(!await copied&&!await sent){area.hidden=false;area.focus();area.select();say.textContent='Copy the list from the box below.'}};
 const same=l=>i=>l.some(j=>j.r===i.r&&j.t===i.t&&j.n===i.n);
 const ul=el('ul',{class:'buy'},...all.map(({k,l,got,name},x)=>{const c=el('input',{type:'checkbox',id:'buy-'+x,checked:got}),off=el('button',{type:'button',class:'off','aria-label':'Take off '+name},'×'),mine=same(l);
 c.onchange=()=>{const on=c.checked?1:0;setBag(bag.items.map(i=>mine(i)?{...i,x:on}:i));$('buy-'+x)?.focus({preventScroll:true})};off.onclick=()=>{setBag(bag.items.filter(i=>!mine(i)));($('buy-'+Math.min(x,all.length-2))||box).focus({preventScroll:true})};
@@ -620,12 +674,12 @@ box.replaceChildren(back,el('div',{class:'sheet'},el('h2',{},'Shopping list'),el
 /* ---- views and start ---- */
 let from='all';
 const away=v=>!!byId[v]||v==='shopping-list'; // pages that cover the cookie grid
-const route=first=>{const h=decodeURIComponent(location.hash.slice(1)),r=byId[h],was=view,next=r||h==='favorites'||h==='shopping-list'?h:'all',list=!away(next);
-if(was&&!away(was)&&!list){st.y=scrollY;st.of=was}view=next;if(!r){from=view;paintAll=()=>{}}undo=null;shut();
+const route=first=>{let h=decodeURIComponent(location.hash.slice(1));folder='';if(h.startsWith('favorites/')){folder=folderOf(h.slice(10))?.id||'';h='favorites'}const r=byId[h],was=view,next=r||h==='favorites'||h==='shopping-list'?h:'all',list=!away(next);
+if(was&&!away(was)&&!list){st.y=scrollY;st.of=was}view=next;if(!r){from=view+(folder?'/'+folder:'');paintAll=()=>{}}undo=null;shut();
 for(const i of['list','find','filters'])$(i).hidden=!list;$('rec').hidden=!r;for(const i of document.querySelectorAll('.top'))i.hidden=!!r;$('shop').hidden=view!=='shopping-list';$('favlink').classList.toggle('on',view==='favorites');$('shoplink').classList.toggle('on',view==='shopping-list');
 document.title=r?`${r.name} · Cookie Lookie`:view==='shopping-list'?'Shopping list · Cookie Lookie':'Cookie Lookie';
-if(list){draw();scrollTo(0,first||away(was)&&st.of===view?st.y:0);return}if(r)recipe(r);else shop();scrollTo(0,0);if(!first)$(r?'rec':'shop').focus({preventScroll:true})};
-const snap=()=>window.claude?.hot?.snapshot?.(()=>({q:st.q,pick:st.pick,sort:st.sort,y:away(view)?st.y:scrollY,of:st.of,bag}));
+if(list){draw();if(was==='favorites'&&view===was&&!first)return;scrollTo(0,first||away(was)&&st.of===view?st.y:0);return}if(r)recipe(r);else shop();scrollTo(0,0);if(!first)$(r?'rec':'shop').focus({preventScroll:true})};
+const snap=()=>window.claude?.hot?.snapshot?.(()=>({q:st.q,pick:st.pick,sort:st.sort,y:away(view)?st.y:scrollY,of:st.of,bag,shelf}));
 $('q').oninput=e=>{st.q=e.target.value;draw();if(scrollY>$('list').offsetTop)scrollTo(0,$('list').offsetTop-$('find').offsetHeight)};
 $('q').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 $('clearq').onclick=()=>{st.q=$('q').value='';draw();$('q').focus()};$('sort').onchange=e=>{st.sort=e.target.value;draw()};
@@ -639,7 +693,7 @@ const nav=document.querySelector('.mine'),banner=document.querySelector('.top');
 const seat=()=>{const home=WIDE.matches&&up?banner:$('find').querySelector('.wrap');if(nav.parentNode!==home)home.append(nav)};seat();WIDE.addEventListener('change',seat);
 new IntersectionObserver(([e])=>{up=banner.hidden||e.isIntersecting;seat()}).observe(banner);
 if(matchMedia('(max-width:385px)').matches)$('q').placeholder='Search cookies';
-const start=async s=>{if(s?.pick){const{q,pick,sort,y,of}=s;Object.assign(st,{q,pick,sort,y,of});if(s.bag?.at>bag.at)bag=tidy(s.bag)}$('q').value=st.q;if(!['az','quick','easy','few'].includes(st.sort))st.sort='az';$('sort').value=st.sort;
+const start=async s=>{if(s?.pick){const{q,pick,sort,y,of}=s;Object.assign(st,{q,pick,sort,y,of});if(s.bag?.at>bag.at)bag=tidy(s.bag);if(s.shelf?.at>shelf.at)shelf=tidyShelf(s.shelf)}$('q').value=st.q;if(!['az','quick','easy','few'].includes(st.sort))st.sort='az';$('sort').value=st.sort;
 try{const a=await fetch('recipes.json');if(!a.ok)throw 0;R=await a.json()}catch{$('count').textContent='The recipes did not load';$('grid').replaceChildren(el('li',{class:'empty'},'Refresh the page to try again.'));return}
 R.forEach((r,i)=>{r._o=i;r._n=words(r.name+' '+r.also);r._t=words([...r.flavor,r.form,label('form',r.form),...r.texture,...r.holiday,...r.family,r.method,...r.origin,r.words,r.source,...r.extra,...r.diet.filter(d=>/^(Glut|Veg|Dairy-)/.test(d))].join(' '));r._i=[...new Set(words(r.ingredients.flatMap(g=>g[1]).join(' ')))];byId[r.id]=r});VOC=[...new Set(R.flatMap(r=>[...r._n,...r._t,...r._i]))].filter(w=>w.length>3);
 for(const k in st.pick){const g=GROUPS.find(g=>g[0]===k);st.pick[k]=g?st.pick[k].filter(v=>R.some(r=>vals(r,k).includes(v))):[];if(!st.pick[k].length)delete st.pick[k]}
