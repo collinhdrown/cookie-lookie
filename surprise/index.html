@@ -10,15 +10,15 @@
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
-<meta name="theme-color" content="#f8c9d2" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#2b0e18" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffd86b" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#2b1d0c" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cookie Lookie">
 <!-- The wrapped version. Adding this page to the home screen adds Cookie Lookie itself, so what it is stays hidden until then. -->
 <script>if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)location.replace('../')</script>
 <style>
-:root{color-scheme:light dark;--box:light-dark(#f8c9d2,#2b0e18);--card:light-dark(#fff,#44202c);--ink:light-dark(#3a1620,#ffeaee);--soft:light-dark(#7a4350,#e3b1bc);--cherry:light-dark(#b00d3c,#ff8fa9);--on:light-dark(#fff,#2b0e18)}
+:root{color-scheme:light dark;--box:light-dark(#ffd86b,#2b1d0c);--card:light-dark(#fff,#4a361c);--ink:light-dark(#3a1f14,#fff3d6);--soft:light-dark(#6b5340,#e6c994);--cherry:light-dark(#4c2411,#ffd86b);--on:light-dark(#fff,#2b1d0c);--butter:light-dark(#ffd86b,#fff3d6)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--box);color:var(--ink);font:18px/1.5 Figtree,"Trebuchet MS",system-ui,sans-serif}
-.twine{height:9px;background:repeating-linear-gradient(115deg,#c8143f 0 10px,#fff 10px 20px)}
+.twine{display:none}
 main{max-width:430px;margin:0 auto;padding:20px 18px 36px;text-align:center}
 .gift{display:block;width:min(48vw,190px);margin:0 auto;transform-origin:50% 90%;animation:wiggle 3.6s ease-in-out infinite}
 @keyframes wiggle{0%,72%,100%{transform:none}76%{transform:rotate(-4deg)}80%{transform:rotate(4deg)}84%{transform:rotate(-3deg)}88%{transform:rotate(2deg)}}
@@ -29,7 +29,7 @@ section{background:var(--card);border-radius:22px;padding:18px 20px 20px;text-al
 h2{margin:0 0 10px;font:800 22px/1.2 "Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif}
 ol{margin:0;padding:0;list-style:none;counter-reset:n;display:grid;gap:12px}
 li{counter-increment:n;position:relative;padding:2px 0 0 44px;min-height:32px}
-li::before{content:counter(n);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:#ffd44d;color:#3a1620;font:700 17px/32px "Baloo 2",system-ui,sans-serif;text-align:center}
+li::before{content:counter(n);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--butter);color:#3a1620;font:700 17px/32px "Baloo 2",system-ui,sans-serif;text-align:center}
 li svg{width:19px;height:19px;vertical-align:-3px;color:var(--cherry)}
 button{width:100%;min-height:54px;border:0;border-radius:99px;background:var(--cherry);color:var(--on);font:700 20px/1 "Baloo 2",system-ui,sans-serif;cursor:pointer}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
@@ -41,9 +41,9 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 <main>
 <svg class="gift" viewBox="0 0 200 190" role="img" aria-label="A wrapped present">
 <path d="M22 84h156v88a12 12 0 0 1-12 12H34a12 12 0 0 1-12-12z" fill="#fff"/><path d="M22 84h156v14H22z" fill="#3a1620" opacity=".1"/>
-<g fill="#f3a3b4"><circle cx="46" cy="118" r="6"/><circle cx="66" cy="146" r="6"/><circle cx="42" cy="168" r="6"/><circle cx="154" cy="118" r="6"/><circle cx="134" cy="146" r="6"/><circle cx="158" cy="168" r="6"/></g>
-<rect x="12" y="58" width="176" height="32" rx="9" fill="#ffe9ed"/><path d="M84 58h32v126H84z" fill="#c8143f"/><path d="M84 90h32v8H84z" fill="#8f0a31" opacity=".5"/>
-<path d="M100 58C84 20 40 6 36 30c-4 22 36 30 64 28zM100 58c16-38 60-52 64-28 4 22-36 30-64 28z" fill="#c8143f"/><path d="M96 54C82 34 56 24 52 34c-3 10 20 20 44 20zM104 54c14-20 40-30 44-20 3 10-20 20-44 20z" fill="#8f0a31"/><rect x="86" y="42" width="28" height="22" rx="8" fill="#e0284f"/></svg>
+<g fill="#f7c948"><circle cx="46" cy="118" r="6"/><circle cx="66" cy="146" r="6"/><circle cx="42" cy="168" r="6"/><circle cx="154" cy="118" r="6"/><circle cx="134" cy="146" r="6"/><circle cx="158" cy="168" r="6"/></g>
+<rect x="12" y="58" width="176" height="32" rx="9" fill="#fff1c9"/><path d="M84 58h32v126H84z" fill="#6e3719"/><path d="M84 90h32v8H84z" fill="#43200d" opacity=".5"/>
+<path d="M100 58C84 20 40 6 36 30c-4 22 36 30 64 28zM100 58c16-38 60-52 64-28 4 22-36 30-64 28z" fill="#6e3719"/><path d="M96 54C82 34 56 24 52 34c-3 10 20 20 44 20zM104 54c14-20 40-30 44-20 3 10-20 20-44 20z" fill="#43200d"/><rect x="86" y="42" width="28" height="22" rx="8" fill="#8a4d26"/></svg>
 <h1>for Connie and Elise</h1>
 <p class="say" id="say">There's a surprise in here. Put it on your home screen to unwrap it.</p>
 <section id="tap" hidden><button id="go">Unwrap it</button></section>

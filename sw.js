@@ -2,7 +2,7 @@
 // The page and every recipe are saved on the first visit. Photos are saved as they are seen.
 // Each time the app opens it looks for a newer page and newer recipes, and shows them the next time it opens,
 // so there is nothing to change in this file when you edit a recipe.
-const SHELL = 'cookie-lookie-shell-1', PHOTOS = 'cookie-lookie-photos-1';
+const SHELL = 'cookie-lookie-shell-2', PHOTOS = 'cookie-lookie-photos-1';
 const FILES = [
   './',
   'recipes.json',
