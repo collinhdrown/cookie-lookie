@@ -30,6 +30,8 @@ Every recipe is one line in `recipes.json`. Copy a line, give it a new `id`, and
 
 `flavor`, `family`, `form`, `holiday`, `texture` and `diet` are what the dropdowns use. `time` (in minutes), `level` and `n` (number of ingredients) are what Sort uses. `timeTag`, `extra` and `origin` let people type things like "quick", "no bake" or "Italian" in the search bar. A new flavor shows up under "Unusual flavors" by itself.
 
+Batch size changes the amounts by reading each ingredient, so start it with a number and spell out the measure, like "1 1/2 cups flour" or "1 package (8 oz) cream cheese".
+
 Favorites and the shopping list are saved in each person's own browser, so a phone and a computer each keep their own.
 
 ## Photos

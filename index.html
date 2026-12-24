@@ -137,6 +137,7 @@ figcaption{font-size:14px;line-height:1.4;color:var(--soft);padding:8px 16px;bac
 .cook{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.350fr);border-top:1px solid var(--line)}
 .cook>div{padding:clamp(20px,3vw,36px)}.cook h3{font-size:28px;margin-bottom:12px}.cook h4{margin:20px 0 4px;font-size:18px}.ing{background:var(--lid)}
 .ing ul{list-style:none;margin:0;padding:0}.ing>p{margin:0 0 14px;color:var(--soft);line-height:1.4}.ing .acts{margin-bottom:12px}
+.batch{display:flex;align-items:center;gap:12px;margin:0 0 14px;font-weight:700}.batch select{height:46px;min-width:92px;border-radius:99px;border:1.500px solid var(--line);background:var(--card);padding:0 14px;font-size:17px;font-weight:700}.ing>.tip{margin:-2px 0 14px;padding:10px 14px;border-radius:14px;background:var(--card);color:var(--ink);font-size:16px}.ing>.tip:empty{display:none}
 .add{width:100%;min-height:48px;display:grid;grid-template-columns:1fr 30px;gap:12px;align-items:center;padding:7px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;line-height:1.4}
 .add i{width:30px;height:30px;border:2px solid var(--cherry);border-radius:50%;display:grid;place-items:center;color:var(--cherry)}.add svg{width:14px;height:14px}
 .add:hover i{background:var(--card)}.add[aria-pressed=true]{font-weight:700}.add[aria-pressed=true] i{background:var(--cherry);color:var(--on)}
@@ -185,10 +186,10 @@ let R=[],byId={},st={q:'',pick:{},sort:'az',y:0,of:'all'},fav=new Set,cards={},v
 const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,''),words=s=>plain(s).split(/[^a-z0-9]+/).filter(Boolean);
 const vals=(r,k)=>[].concat(r[k]);
 const mins=t=>{const h=Math.floor(t/60),m=t%60;return h?`${h} hr${m?` ${m} min`:''}`:`${m} min`};
-const frac=s=>s.replace(/(\d)?\s?\b(1\/2|1\/3|2\/3|1\/4|3\/4|1\/8|3\/8|5\/8)(?![\d/-])/g,(m,a,f)=>(a||(m[0]===' '?' ':''))+{'1/2':'½','1/3':'⅓','2/3':'⅔','1/4':'¼','3/4':'¾','1/8':'⅛','3/8':'⅜','5/8':'⅝'}[f]);
+const frac=s=>s.replace(/(\d)?\s?\b(1\/2|1\/3|2\/3|1\/4|3\/4|1\/8|3\/8|5\/8|7\/8)(?![\d/-])/g,(m,a,f)=>(a||(m[0]===' '?' ':''))+{'1/2':'½','1/3':'⅓','2/3':'⅔','1/4':'¼','3/4':'¾','1/8':'⅛','3/8':'⅜','5/8':'⅝','7/8':'⅞'}[f]);
 
 /* ---- shopping list: kept in the same two places as favorites, as one record. An item is {r: cookie, t: ingredient, n: which one if a recipe lists it twice, x: 1 once crossed off} ---- */
-const LB='cookie-lookie-shopping',BAG='shopping-list',tidy=b=>({at:+b?.at||0,items:(Array.isArray(b?.items)?b.items:[]).filter(i=>i&&typeof i.t==='string'&&typeof i.r==='string').map(i=>({r:i.r,t:i.t,n:+i.n||0,x:i.x?1:0}))});
+const LB='cookie-lookie-shopping',BAG='shopping-list',tidy=b=>({at:+b?.at||0,items:(Array.isArray(b?.items)?b.items:[]).filter(i=>i&&typeof i.t==='string'&&typeof i.r==='string').map(i=>({r:i.r,t:i.t,n:+i.n||0,x:i.x?1:0,...([.5,2,3,4].includes(i.k)?{k:i.k}:{})}))});
 let bag={at:0,items:[]},busy=0;try{bag=tidy(JSON.parse(localStorage.getItem(LB)))}catch{}
 const stow=()=>{try{localStorage.setItem(LB,JSON.stringify(bag))}catch{}snap()};
 const sendBag=()=>{if(!cloud||busy)return;busy=1;const b=bag;cloud.doc(BAG).set({at:b.at,items:b.items}).then(()=>{busy=0;if(bag.at!==b.at)sendBag()},()=>{busy=0})};
@@ -203,12 +204,64 @@ if(/\beggs?\b/.test(m)&&!/candy|wash/.test(m))return'eggs';if(m==='sugar'||m==='
 const num=q=>q.trim().split(/\s+/).reduce((n,x)=>{const[a,b]=x.split('/');return n+(b?a/b:+a)},0);
 const say=n=>{const w=Math.floor(n+.01),f=n-w;if(f<.02)return String(w);for(const[a,b]of[[1,8],[1,4],[1,3],[3,8],[1,2],[5,8],[2,3],[3,4],[7,8]])if(Math.abs(a/b-f)<.02)return(w?w+' ':'')+a+'/'+b;const q=Math.ceil(f*4);return q===4?String(w+1):(w?w+' ':'')+(q===2?'1/2':q+'/4')};
 const AMT=new RegExp(`^(\\d+ \\d/\\d|\\d+/\\d+|\\d+)(?: (${UNIT})\\b)?(?: plus (\\d+ \\d/\\d|\\d+/\\d+|\\d+) (${UNIT})\\b)?`,'i'),ORDER=['pound','lb','cup','tablespoon','teaspoon','oz','ounce'];
+const scaled=i=>batch(i.t,i.k||1);
 const amount=(k,l)=>{if(/^(lemon|lime|orange)s$/.test(k))return'';const sum={};let some=0;const add=(q,u)=>{const x=(u||'').toLowerCase().replace(/s$/,'').replace(/^ounce$/,'oz').replace(/^lb$/,'pound');sum[x]=(sum[x]||0)+q};
-for(const{t}of l){if(!/^\d/.test(t)){some=1;continue}if(/^[\d\s/]*(to|or|-|–) ?\d|^[\d\s/]*\(|^[\d\s/.]+ (packages?|cans?|jars?|bags?|box(es)?|containers?|tubs?|bottles?|pouch(es)?)\b|^\d+\.\d/i.test(t))return'';
-if(k==='eggs'){if(!/^\d+ (large |extra-large |medium )?egg/i.test(t))return'';for(const n of t.replace(/\(.*?\)|,.*/g,'').match(/\d+/g))add(+n);continue}
+for(const i of l){const t=scaled(i);if(!/^\d/.test(t)){some=1;continue}if(/^[\d\s/]+ of 1 /.test(t))return'';if(/^[\d\s/]*(to|or|-|–) ?\d|^[\d\s/]*\(|^[\d\s/.]+ (packages?|cans?|jars?|bags?|box(es)?|containers?|tubs?|bottles?|pouch(es)?)\b|^\d+\.\d/i.test(t))return'';
+if(k==='eggs'){if(!/^[\d\s/]+ (large |extra-large |medium )?egg/i.test(t))return'';for(const n of t.replace(/\(.*?\)|,.*/g,'').match(/\d+ \d\/\d|\d+\/\d+|\d+/g))add(num(n));continue}
 const m=t.match(AMT);add(num(m[1]),m[2]);if(m[3])add(num(m[3]),m[4])}
+if(k==='eggs')sum['']=Math.ceil(sum['']||0);
 const at=u=>(ORDER.indexOf(u)+9)%9,out=Object.entries(sum).sort((a,b)=>at(a[0])-at(b[0])).map(([u,n])=>say(n)+(u?' '+u+(n>1&&!/^(oz|g|ml|pinch|dash)$/.test(u)?'s':''):''));return out.length?out.join(' + ')+(some?', plus a little more':''):''};
-const lines=()=>{const g={};for(const i of bag.items)(g[thing(i.t)]||=[]).push(i);return Object.entries(g).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,l])=>({k,l,got:l.every(i=>i.x),sum:l.length>1?amount(k,l):'',name:l.length>1?k.replace(/^./,c=>c.toUpperCase()):l[0].t})).map(l=>({...l,name:l.sum?`${l.name}: ${l.sum}`:l.name}))};
+/* ---- batch size: "1 cup plus 2 tablespoons" at X2 is "2 1/4 cups". Works from the words of each ingredient, so recipes need nothing extra ---- */
+const SIZES=[[.5,'1/2'],[1,'X1'],[2,'X2'],[3,'X3'],[4,'X4']],sizeName=k=>SIZES.find(s=>s[0]===k)[1];
+const TSP={teaspoon:1,tablespoon:3,cup:48},CUPS=[0,1/4,1/3,1/2,2/3,3/4],HALVES=[0,1/2],SPOONS=[0,1/8,1/4,1/2,3/4,1/3,2/3];
+const fit=(v,set,off)=>{for(const w of[Math.floor(v),Math.floor(v)+1])for(const f of set)if(w+f>0&&Math.abs(w+f-v)<=off*v)return w+f;return 0};
+const part=(v,u)=>say(v)+' '+u+(v>1&&!/^(oz|lb|g|ml)$/.test(u)?'s':'');
+// Turns teaspoons into measures people own: 1/8 cup is 2 tablespoons, 5/6 cup is 1/2 cup plus 1/3 cup
+const measure=(T,sticks)=>{let v;for(const off of[.003,.02]){
+if(T<2.95){if(v=fit(T,SPOONS,off))return part(v,'teaspoon');continue}
+if(T<11.8){if(v=fit(T/3,HALVES,off))return part(v,'tablespoon');continue}
+if(v=fit(T/48,CUPS,off))return part(v,'cup');if(sticks&&T<48&&(v=fit(T/3,HALVES,off)))return part(v,'tablespoon');
+const w=Math.floor(T/48),bases=[w+3/4,w+2/3,w+1/2,w+1/3,w+1/4,w,...(w===1?[2/3]:[])].filter(b=>b>0&&b*48<T);
+for(const b of bases)if((v=fit(T/3-b*16,HALVES,off))&&v<4)return part(b,'cup')+' plus '+part(v,'tablespoon');
+for(const b of bases)if(v=CUPS.find(c=>c&&Math.abs((b+c)*48-T)<=off*T))return part(b,'cup')+' plus '+part(v,'cup')}
+if(sticks&&T<48&&(v=fit(T/3,HALVES,.045)))return part(v,'tablespoon');
+if(T>.14&&T<.22)return'1/8 teaspoon plus a pinch of';
+if(T<2.95){const e=Math.max(1,Math.round(T*8)),b=Math.floor(e/2)/4,l=e/8-b;return b?part(b,'teaspoon')+(l?' plus '+part(l,'teaspoon'):''):part(l,'teaspoon')}
+if(T<11.8){const w=Math.floor(T/3+.01);return part(w,'tablespoon')+' plus '+measure(T-w*3)}
+const b=Math.floor(T/12)/4;return part(b,'cup')+' plus '+measure(T-b*48)};
+const N='\\d+ \\d/\\d|\\d+/\\d+|\\d+\\.\\d+|\\d+',MEAS='teaspoons?|tablespoons?|cups?|ounces?|oz|pounds?|lb|g|ml|sticks?|gallons?|quarts?|pints?';
+const QTY=new RegExp(`(^|[^\\w/.–-])(${N})(?:( to | or |[–-])(${N}))?(?![\\d/%°\\w–-]|\\.\\d)(?: (heaping|scant|level|rounded|generous|packed))?(?: (${MEAS})\\b(?!-))?(?: plus (${N}) (teaspoons?|tablespoons?|cups?)\\b)?`,'gi');
+const PACK='packages?|packs?|cans?|box(?:es)?|bags?|jars?|containers?|pouch(?:es)?|tubs?|tubes?|envelopes?|packets?|bars?|rolls?|bottles?|logs?|sheets?';
+const PACKED=new RegExp(`^(?:about )?(?:${N})(?:(?: to | or |[–-])(?:${N}))? (?:\\([^)]*\\) )?(?:${PACK})\\b`,'i');
+const NOUN=new RegExp(`\\b(egg whites?|egg yolks?|yolks?|eggs?(?! wash)|cracker squares?|${PACK}|bunch(?:es)?|sticks?|kiwis?|persimmons?|drops?|pinch(?:es)?|dash(?:es)?|lemons?|limes?|oranges?|grapefruits?|apples?|bananas?|avocados?|pears?|peach(?:es)?|figs?|beans?|tea bags?|sprigs?|slices?|shots?|crackers?|cookies?|canes?|coconuts?|tablets?|squares?|crusts?|potato(?:es)?|pans?)\\b`,'i');
+const one=w=>w.replace(/(ch|sh|x|o)es$/i,'$1').replace(/s$/i,''),many=w=>{w=one(w);return w+(/(ch|sh|x|to)$/i.test(w)?'es':'s')};
+const batch=(t,k)=>{if(k===1)return t;const less=k<1,sticks=/\b(butter|margarine)\b/i.test(t)&&!/\b(nut|peanut|almond|cashew|cookie|sunflower|seed|cocoa|apple|pumpkin) butter|butter[- ](flavored|mints?)/i.test(t);
+let s=t.replace(/ ?\(from two [^)]*\)/,''),out='',at=0,m;
+if(/^One /.test(s)){s=s.slice(4);if(less)return'Half of one '+s;return['Two','Three','Four'][k-2]+' '+s.replace(NOUN,many).replace(/ (g|oz)\)/,' $1 each)')}
+if(/^pinch\b/i.test(s))return less?s:k+' pinches'+s.slice(5);
+const packed=PACKED.test(s)&&!/^1\/2 /.test(s);let first=0;QTY.lastIndex=0;
+while(m=QTY.exec(s)){const[all,pre,a,sep,b,adj,u,p,pu]=m,i=m.index+pre.length,head=s.slice(0,i),inside=head.lastIndexOf('(')>head.lastIndexOf(')');let rest=s.slice(m.index+all.length),end=m.index+all.length;
+const unit=(u||'').toLowerCase().replace(/s$/,'');
+// sizes, temperatures and how finely to cut things stay as they are
+if(!unit&&/^( to \d+-| \d+\/\d+-)/.test(rest)||/^( ?(inch|minute|hour|second|wedges?\b|pieces?\b|chunks?\b|percent))/i.test(rest)||/\b(into|cut in|from an?) $/i.test(head)||packed&&inside&&/^(ounce|oz|g|ml|pound|lb)$/.test(unit))continue;
+let x=num(a)*k,y=b?num(b)*k:0,txt;const top=y||x,dash=sep&&/^[–-]$/.test(sep)&&(x%1||y%1)?' to ':sep;
+if(TSP[unit]){let T=x*TSP[unit];if(p)T+=num(p)*k*TSP[pu.toLowerCase().replace(/s$/,'')];
+if(b){const lo=T,hi=y*TSP[unit],use=[[48,'cup',CUPS],[3,'tablespoon',HALVES],[1,'teaspoon',SPOONS]].find(([z,,f])=>(z<48||lo>=11.8)&&(z!==3||lo>=1.4)&&(z>1||hi<6.1)&&fit(lo/z,f,.02)&&fit(hi/z,f,.02));const[z,name]=use||[3,'tablespoon'],near=v=>use?v:Math.max(.5,Math.round(v*2)/2);txt=!use&&lo>=11.8?measure(lo)+' to '+measure(hi):say(near(lo/z))+dash+part(near(hi/z),name)}
+else if(T<.09)txt=(head?'a':'A')+' pinch of';
+else{const same=inside&&!p&&fit(x,unit==='cup'?CUPS:unit==='tablespoon'?HALVES:SPOONS,.003);txt=same?part(same,unit):measure(T,sticks)}
+if(adj&&!/ plus | of$/.test(txt))txt=txt.replace(/ (?=[a-z]+$)/,' '+adj+' ')}
+else if(unit){let name=unit;const swap=(z,n)=>{x*=z;y*=z;name=n};
+if(/^(pound|lb)$/.test(unit)&&!fit(x,CUPS,.003))swap(16,'oz');if(unit==='gallon'&&x<.5)swap(4,'quart');if(unit==='pint'&&x<.5)swap(2,'cup');
+const show=v=>/^(g|ml)$/.test(name)?String(v<10?Math.round(v*2)/2:Math.round(v)):/\./.test(a)?String(+v.toFixed(1)):say(v);txt=show(x)+(b?dash+show(y):'')+' '+name+((y||x)>1&&!/^(oz|lb|g|ml)$/.test(name)?'s':'')}
+else{const stop=rest.replace(/^ \([^)]*\)/,z=>'·'.repeat(z.length)).search(/[,(;]| plus | or \d/),seg=stop<0?rest:rest.slice(0,stop),n=seg.match(NOUN),whole=n&&/^(drop|pinch|dash)/i.test(n[1]),show=v=>say(whole?Math.max(1,Math.ceil(v)):v>=5&&!/^(egg|yolk)/i.test(n?.[1])?Math.ceil(v):v);
+txt=show(x)+(b&&show(x)!==show(y)?dash+show(y):'');if(n){const z=whole?Math.max(1,Math.ceil(top)):top,w=z>1?many(n[1]):one(n[1]);rest=rest.slice(0,n.index)+w+rest.slice(n.index+n[1].length)}
+if(packed&&!first&&x<1&&!b)txt+=' of 1';if(packed&&!first){if(top>1&&num(b||a)<=1)rest=rest.replace(/\(((?:about )?[\d./ to-]+ (?:oz|ounces?|fl oz|g|ml))\)/,'($1 each)');if(top<=1)rest=rest.replace(' each)',')')}}
+first=1;out+=s.slice(at,i)+txt;s=s.slice(0,end)+rest;at=end;QTY.lastIndex=end}
+return(out+s.slice(at)).replace(/(pinch of)(?: \([\d.]+ g\))?(?: of)? /,'$1 ').replace(/(\d[\d/ ]*[a-z]+)((?: [a-z]+)*) \((?:or )?\1\)/,'$1$2')};
+// "24 cookies" and "1 pan (9x13)". Half of 15 is "About 8"
+const yieldOf=(t,k)=>{if(k===1)return t;let odd=0;const r=t.replace(/^(About )?(\d+ \d\/\d|\d+)(?:( to |–)(\d+))?(.*)$/,(m,ab,a,sep,b,rest)=>{const pan=/\b(pans?|sheets?|rounds)\b/.test(rest),v=num(a)*k,w=b?+b*k:0,f=n=>{if(pan||n%1===0||/dozen/.test(rest))return say(n);odd=1;return String(Math.round(n))};const q=f(v)+(b?sep+f(w):'');if(pan)rest=rest.replace(/\b(pan|sheet|round)s?\b/,x=>v>1?many(x):one(x));return(ab||(odd?'About ':''))+q+rest});return r};
+let SIZE={};const sizeOf=id=>SIZE[id]||bag.items.find(i=>i.r===id)?.k||1;
+const lines=()=>{const g={};for(const i of bag.items)(g[thing(i.t)]||=[]).push(i);return Object.entries(g).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,l])=>({k,l,got:l.every(i=>i.x),sum:l.length>1?amount(k,l):'',name:l.length>1?k.replace(/^./,c=>c.toUpperCase()):scaled(l[0])})).map(l=>({...l,name:l.sum?`${l.name}: ${l.sum}`:l.name}))};
 const tell=(i,n)=>{$(i).textContent=$(i).dataset.n=n};
 const paintBag=()=>{tell('shopn',lines().filter(l=>!l.got).length);for(const b of document.querySelectorAll('.add'))b.setAttribute('aria-pressed',inBag(b.dataset.r,b.dataset.t,+b.dataset.n));paintAll();if(view==='shopping-list')shop()};
 let paintAll=()=>{};
@@ -294,22 +347,27 @@ snap()};
 const recipe=r=>{const a=$('rec'),ph=r.photo,fig=el('figure',{},el('div',{class:'big'},pic(r,1))),cap=el('figcaption');
 if(ph){cap.append(ph.same?'Photo: ':'Similar treat shown. Photo: ',el('a',{href:ph.page,target:'_blank',rel:'noopener'},ph.by),`, ${ph.lic}, cropped`);fig.append(cap)}
 const fact=(t,d,s)=>el('div',{},el('dt',{},t),el('dd',{},d,s?el('small',{},s):null)),back=el('a',{class:'btn back',href:'#'+from},from==='favorites'?'← Back to favorites':from==='shopping-list'?'← Back to shopping list':'← Back to cookies');
-const seen={},adds=[],ing=el('div',{class:'ing'},el('h3',{},'Ingredients'),el('p',{},'Tap what you need to put it on your shopping list.')),every=el('button',{type:'button',class:'btn'}),open=el('a',{class:'btn full',href:'#shopping-list'});ing.append(el('div',{class:'acts'},every,open));
-for(const[g,items]of r.ingredients){if(g)ing.append(el('h4',{},g));ing.append(el('ul',{},...items.map(t=>{const n=seen[t]=(seen[t]??-1)+1,mark=el('i'),b=el('button',{type:'button',class:'add','data-r':r.id,'data-t':t,'data-n':String(n),'aria-pressed':String(inBag(r.id,t,n))},el('span',{},frac(t)),mark);mark.innerHTML=PLUS;adds.push([t,n]);
-b.onclick=()=>setBag(inBag(r.id,t,n)?bag.items.filter(i=>!(i.r===r.id&&i.t===t&&i.n===n)):[...bag.items,{r:r.id,t,n,x:0}]);return el('li',{},b)})))}
+const seen={},adds=[],ing=el('div',{class:'ing'},el('h3',{},'Ingredients'),el('p',{},'Tap what you need to put it on your shopping list.')),every=el('button',{type:'button',class:'btn'}),open=el('a',{class:'btn full',href:'#shopping-list'}),shown=[],pick=el('select',{id:'batch'}),tip=el('p',{class:'tip',role:'status'});let k=sizeOf(r.id);
+for(const[v,l]of SIZES)pick.append(new Option(l,v,v===1,v===k));ing.children[0].after(el('label',{class:'batch',for:'batch'},'Batch size',pick),tip);ing.append(el('div',{class:'acts'},every,open));const mine=(t,n)=>({r:r.id,t,n,x:0,...(k===1?{}:{k})});
+for(const[g,items]of r.ingredients){if(g)ing.append(el('h4',{},g));ing.append(el('ul',{},...items.map(t=>{const n=seen[t]=(seen[t]??-1)+1,mark=el('i'),b=el('button',{type:'button',class:'add','data-r':r.id,'data-t':t,'data-n':String(n),'aria-pressed':String(inBag(r.id,t,n))},shown[shown.length]=el('span'),mark);mark.innerHTML=PLUS;adds.push([t,n]);
+b.onclick=()=>setBag(inBag(r.id,t,n)?bag.items.filter(i=>!(i.r===r.id&&i.t===t&&i.n===n)):[...bag.items,mine(t,n)]);return el('li',{},b)})))}
 const buy=adds.filter(([t])=>thing(t)!=='water'),left=()=>buy.filter(([t,n])=>!inBag(r.id,t,n));
-every.onclick=()=>{const l=left();setBag(l.length?[...bag.items,...l.map(([t,n])=>({r:r.id,t,n,x:0}))]:bag.items.filter(i=>i.r!==r.id))};
+every.onclick=()=>{const l=left();setBag(l.length?[...bag.items,...l.map(([t,n])=>mine(t,n))]:bag.items.filter(i=>i.r!==r.id))};
 paintAll=()=>{every.textContent=left().length?'Add all':'Take all off';open.textContent='See shopping list';open.hidden=!adds.some(([t,n])=>inBag(r.id,t,n))};paintAll();
 const steps=el('div',{class:'steps'},el('h3',{},'Steps'),el('ol',{},...r.steps.map(s=>el('li',{},el('span',{},frac(s))))));
 steps.append(el('p',{style:'margin:26px 0 0'},el('a',{class:'btn full',href:r.url,target:'_blank',rel:'noopener'},'See the original recipe')));
+const made=fact('Makes',' ',r.makesEst?'Estimated':''),how=r.steps.join(' '),pans=/\b(pan|dish)\b/.test(how)&&r.form==='Bar'&&!/\b(2|two) pans\b/.test(how);
+const size=()=>{adds.forEach(([t],i)=>shown[i].textContent=frac(batch(t,k)));made.querySelector('dd').firstChild.data=frac(yieldOf(r.makes,k));
+tip.textContent=k===1?'':[k<1&&adds.some(([t])=>/1\/2 [a-z -]*(egg|yolk)/i.test(batch(t,k)))?'For half an egg, beat one and use half of it.':'',pans?k>1?`Use ${k} pans the size the steps call for.`:/9 ?x ?13|13 ?x ?9/.test(how)?'Use an 8x8 pan instead of a 9x13.':'Use a pan about half the size.':'',/\d (cups?|teaspoons?|tablespoons?|oz)\b/.test(how)?'The steps don\u2019t change, so go by the amounts in this list.':''].filter(Boolean).join(' ')};size();
+pick.onchange=()=>{k=SIZE[r.id]=+pick.value;size();if(bag.items.some(i=>i.r===r.id))setBag(bag.items.map(i=>{if(i.r!==r.id)return i;const{k:_,...o}=i;return k===1?o:{...o,k}}))};
 const tags=GROUPS.filter(([k])=>k!=='diet').flatMap(([k])=>vals(r,k).map(v=>{const b=el('button',{type:'button',class:'chip'},label(k,v));b.onclick=()=>{st.q=$('q').value='';st.pick={[k]:[v]};st.y=0;location.hash='all'};return b}));
 a.replaceChildren(back,el('div',{class:'sheet'},el('div',{class:'hero'},fig,el('div',{class:'about'},el('h2',{},r.name),r.also?el('p',{class:'aka'},'Also called '+r.also):null,
-el('dl',{class:'facts'},fact(r.timeEst?'Takes about':'Takes',mins(r.time),[r.timeNote,r.timeEst?'Estimated from the steps':''].filter(Boolean).join('. ')),fact('Makes',r.makes,r.makesEst?'Estimated':''),fact('Difficulty',r.level),fact('Texture',r.texture.join(', ')),fact('Contains',r.has.length?r.has.join(', ').replace(/^./,c=>c.toUpperCase()):'No dairy, eggs or nuts')),
+el('dl',{class:'facts'},fact(r.timeEst?'Takes about':'Takes',mins(r.time),[r.timeNote,r.timeEst?'Estimated from the steps':''].filter(Boolean).join('. ')),made,fact('Difficulty',r.level),fact('Texture',r.texture.join(', ')),fact('Contains',r.has.length?r.has.join(', ').replace(/^./,c=>c.toUpperCase()):'No dairy, eggs or nuts')),
 el('div',{class:'acts'},heart(r,1)),el('p',{style:'margin:20px 0 0'},'Recipe from ',el('a',{href:r.url,target:'_blank',rel:'noopener'},r.source)))),el('div',{class:'cook'},ing,steps),el('div',{class:'tags'},el('h3',{},'Find more like this'),el('div',{},...tags))));paintFav(r.id)};
 
 /* ---- shopping list page ---- */
-const cookieOf=i=>byId[i.r]?.name,plainList=()=>{const todo=lines().filter(l=>!l.got),who=[...new Set(todo.flatMap(l=>l.l.map(cookieOf)))].filter(Boolean);
-return'Shopping list\n\n'+todo.map(({l,name,sum})=>'- '+name+(l.length>1&&!sum?': '+l.map(i=>i.t).join(' + '):'')).join('\n')+(who.length?'\n\nFor: '+who.join(', '):'')};
+const cookieOf=i=>byId[i.r]?byId[i.r].name+(i.k?` (${sizeName(i.k)})`:''):'',plainList=()=>{const todo=lines().filter(l=>!l.got),who=[...new Set(todo.flatMap(l=>l.l.map(cookieOf)))].filter(Boolean);
+return'Shopping list\n\n'+todo.map(({l,name,sum})=>'- '+name+(l.length>1&&!sum?': '+l.map(scaled).join(' + '):'')).join('\n')+(who.length?'\n\nFor: '+who.join(', '):'')};
 let undo=null;
 const shop=(note='')=>{const box=$('shop'),all=lines(),todo=all.filter(l=>!l.got).length,back=el('a',{class:'btn back',href:'#all'},'← Back to cookies');
 if(!all.length){const say=el('p',{class:'say',role:'status'},note);if(undo){const u=undo,b=el('button',{type:'button',class:'link'},'Undo');b.onclick=()=>{undo=null;setBag(u)};say.append(' ',b)}
@@ -320,7 +378,7 @@ const cp=el('button',{type:'button',class:'btn full'},'Copy list');cp.onclick=()
 const same=l=>i=>l.some(j=>j.r===i.r&&j.t===i.t&&j.n===i.n);
 const ul=el('ul',{class:'buy'},...all.map(({k,l,got,name},x)=>{const c=el('input',{type:'checkbox',id:'buy-'+x,checked:got}),off=el('button',{type:'button',class:'off','aria-label':'Take off '+name},'×'),mine=same(l);
 c.onchange=()=>{const on=c.checked?1:0;setBag(bag.items.map(i=>mine(i)?{...i,x:on}:i));$('buy-'+x)?.focus({preventScroll:true})};off.onclick=()=>{setBag(bag.items.filter(i=>!mine(i)));($('buy-'+Math.min(x,all.length-2))||box).focus({preventScroll:true})};
-const src=l.map(i=>{const a=cookieOf(i)?el('a',{href:'#'+i.r},cookieOf(i)):null;return el('span',{},l.length>1?frac(i.t)+(a?', ':''):null,l.length>1&&a?'for ':null,l.length>1?null:a?'For ':null,a)});
+const src=l.map(i=>{const a=cookieOf(i)?el('a',{href:'#'+i.r},cookieOf(i)):null;return el('span',{},l.length>1?frac(scaled(i))+(a?', ':''):null,l.length>1&&a?'for ':null,l.length>1?null:a?'For ':null,a)});
 return el('li',{class:got?'got':''},el('label',{for:c.id},c,el('span',{},frac(name))),off,el('p',{},...src.flatMap((s,j)=>j?[el('br'),s]:[s])))}));
 const under=el('div',{class:'under'});if(todo<all.length){const b=el('button',{type:'button',class:'link'},'Take off crossed-out items');b.onclick=()=>{undo=null;const gone=all.filter(l=>l.got).flatMap(l=>l.l),out=same(gone);setBag(bag.items.filter(i=>!out(i)))};under.append(b)}
 const wipe=el('button',{type:'button',class:'link'},'Clear list');wipe.onclick=()=>{undo=bag.items;setBag([]);shop('List cleared.');box.focus({preventScroll:true})};under.append(wipe);
