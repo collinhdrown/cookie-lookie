@@ -2,7 +2,7 @@
 // The page and every recipe are saved on the first visit. Cookie pictures are saved as they are seen, and the page draws any that are missing.
 // Each time the app opens it looks for a newer page and newer recipes, and shows them the next time it opens,
 // so there is nothing to change in this file when you edit a recipe.
-const SHELL = 'cookie-lookie-shell-7', PICTURES = 'cookie-lookie-drawings-1';
+const SHELL = 'cookie-lookie-shell-8', PICTURES = 'cookie-lookie-drawings-1';
 const FILES = [
   './',
   'recipes.json',
@@ -13,6 +13,7 @@ const FILES = [
   'fonts/hand.woff2',
   'art/title.webp',
   'art/counter.webp',
+  'art/counter-wide.webp',
   'art/paper.webp',
   'icons/apple-touch-icon.png',
   'icons/icon-192.png',
