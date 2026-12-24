@@ -61,6 +61,8 @@ select{appearance:none;-webkit-appearance:none;border:1.6px solid var(--ink);bor
 .mine .n{-webkit-text-stroke:0;position:absolute;top:-6px;right:-5px;min-width:21px;height:21px;padding:0 5px;border-radius:99px;background:var(--ink);color:var(--paper);box-shadow:0 0 0 1.5px var(--paper);font-size:13.5px;line-height:21px;text-align:center}.mine .n[data-n="0"]{display:none}
 @media(max-width:760px){.mine .word{display:none}.mine .btn{width:44px;padding:0;justify-content:center}.bar input{padding:0 8px 0 42px}.bar input::placeholder{font-size:17px}.bar input:not(:placeholder-shown){padding-right:44px}}
 .chip{min-height:44px;padding:6px 15px;border:1.6px solid var(--ink);border-radius:99px;background:none;font-size:17px;display:inline-flex;align-items:center;text-align:left;line-height:1.2}
+@media(min-width:861px){.top{position:relative}.top .mine{position:absolute;top:calc(15*var(--u));right:max(clamp(16px,3vw,32px),50% - 800px)}.top .mine .n{box-shadow:0 0 0 1.5px var(--cream)}}
+@media(min-width:861px) and (max-width:1259px){.top .mine .word{display:none}.top .mine .btn{width:44px;padding:0;justify-content:center}}
 @media(max-height:520px){.find{position:static}}
 </style>
 <section class="find" id="find" aria-label="Search"><div class="wrap">
@@ -94,6 +96,8 @@ input[type=checkbox]{appearance:none;-webkit-appearance:none;width:22px;height:2
 #shade{display:none}
 .panel .head{display:none;justify-content:space-between;align-items:center;padding:12px 10px 0 18px}.panel h2{font-size:28px}
 .panel .x{width:44px;height:44px;border:0;border-radius:50%;background:none;font-size:28px;line-height:1}
+@media(min-width:861px){#pills{flex-wrap:nowrap}#pills .dd{flex:1 1 auto}#pills .pill{width:100%}.pill{padding-inline:9px}.pill.on svg{display:none}}
+.ruler{position:absolute;visibility:hidden;display:flex;gap:8px;left:0;top:0}
 @media(max-height:760px),(max-width:860px){.filters{position:relative;top:0}}
 @media(max-width:480px){#pills{display:grid;grid-template-columns:.8fr 1.14fr 1.3fr}.pill{width:100%;font-size:clamp(13px,3.97vw,17px);padding:3px 4px;gap:clamp(3px,1.5vw,8px)}.pill.on svg{display:none}}
 @media(max-width:640px){
@@ -183,7 +187,9 @@ const GROUPS=[['flavor','Flavor',1,0,'Pick as many as you like.'],['family','Coo
 ['texture','Texture',1],['diet','Dairy and allergies',1,['Dairy-free','Nut-free','Peanut-free','Egg-free','Gluten-free','Vegan']],
 ['timeTag','Time',0,['30 minutes or less','31 to 60 minutes','1 to 2 hours','Over 2 hours']],['level','Difficulty',0,['Easy','Medium','Project']],
 ['extra','Convenience',1,['Few ingredients (5 or fewer)','No baking','Starts from a mix']],['origin','Cultural origin',0]];
-const MAIN=['flavor','family'],inMore=k=>!MAIN.includes(k);
+// Phones show Flavor, Cookie family and More categories. A computer shows as many categories as fit on one line; if any are left over they wait in More categories
+const WIDE=matchMedia('(min-width:861px)');
+let MAIN=['flavor','family'];const inMore=k=>!MAIN.includes(k);
 const HARD=['Easy','Medium','Project'];
 const FLAVORS=[['Classics','Chocolate,Butter & vanilla,Nutty,Cinnamon,Caramel & toffee,Spice,Oat,Cheesecake,Coconut,Peanut butter,Marshmallow,Ginger & molasses,Pumpkin & squash,Salty-sweet,Mint,Maple,Coffee,Floral & tea'],
 ['Fruit','Fruity,Citrus,Apple,Apricot,Banana,Blackberry,Blueberry,Cherry,Cranberry,Date,Fig,Grapefruit,Guava,Kiwi,Lemon,Lime,Mango,Nectarine,Orange,Passion fruit,Peach,Pear,Persimmon,Pineapple,Prune & plum,Quince,Raisin & currant,Raspberry,Rhubarb,Strawberry'],
@@ -521,9 +527,14 @@ const card=r=>{const p=el('p');const li=el('li',{class:'card'},el('a',{href:'#'+
 const ARROW='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg>';
 let DD={},opened='';
 const shut=focus=>{if(!opened)return;const d=DD[opened];d.panel.hidden=true;d.btn.setAttribute('aria-expanded','false');$('filters').classList.remove('open');opened='';if(focus)d.btn.focus()};
-const place=()=>{if(!opened)return;const{btn,panel}=DD[opened],b=btn.getBoundingClientRect(),w=document.documentElement.clientWidth;panel.style.left=Math.min(0,w-16-b.left-panel.offsetWidth)+'px';panel.style.maxHeight=Math.max(260,innerHeight-b.bottom-24)+'px'};
+const place=()=>{if(!opened)return;const{btn,panel}=DD[opened],b=btn.getBoundingClientRect(),w=document.documentElement.clientWidth;const end=WIDE.matches?$('pills').lastChild.getBoundingClientRect().right:w-16;panel.style.left=Math.min(0,end-b.left-panel.offsetWidth)+'px';panel.style.maxHeight=Math.max(260,innerHeight-b.bottom-24)+'px'};
 const openDD=k=>{const was=opened;shut();if(was===k)return;const d=DD[k];opened=k;d.panel.hidden=false;d.btn.setAttribute('aria-expanded','true');$('filters').classList.add('open');place();
 if(innerWidth>640&&innerHeight-d.btn.getBoundingClientRect().bottom<360&&getComputedStyle($('filters')).position!=='sticky'){scrollBy(0,d.btn.getBoundingClientRect().top-100);place()}};
+const howMany=()=>{if(!WIDE.matches)return 2;const w=document.documentElement.clientWidth,room=Math.min(1240,w)-2*Math.min(32,Math.max(16,w*.03));
+const ruler=el('div',{class:'ruler','aria-hidden':'true'},...[...GROUPS.map(g=>g[1]),'More categories'].map(n=>{const b=el('span',{class:'pill'},n);b.insertAdjacentHTML('beforeend',ARROW);return b}));document.body.append(ruler);
+const size=[...ruler.children].map(b=>b.getBoundingClientRect().width+12);ruler.remove();const last=size.pop();if(size.reduce((a,b)=>a+b)-8<=room)return GROUPS.length;
+let n=0,sum=last-8;while(sum+size[n]<=room)sum+=size[n++];return Math.max(2,n)};
+const refit=()=>{const n=howMany();if(n===MAIN.length)return;shut();MAIN=GROUPS.slice(0,n).map(g=>g[0]);$('pills').textContent='';DD={};build();if(view!=='')draw()};
 const build=()=>{
 const more=el('div',{class:'secs'});
 GROUPS.forEach(([k,name,,order,note])=>{const tally={};for(const r of R)for(const v of vals(r,k))tally[v]=(tally[v]||0)+1;const seen=Object.keys(tally);
@@ -535,11 +546,10 @@ const tag=el('b',{hidden:true}),tab=el('button',{type:'button',class:'sec','aria
 tab.onclick=()=>{const on=set.hidden;for(const x of heads){x.set.hidden=true;x.tab.setAttribute('aria-expanded','false')}set.hidden=!on;tab.setAttribute('aria-expanded',String(on));if(on)part.scrollIntoView({block:'nearest'})}}
 const deep=inMore(k),badge=el('b',{hidden:true}),btn=el('button',{type:'button',class:deep?'sec':'pill','aria-expanded':'false','aria-controls':'p-'+k},deep?el('span',{},name):name,badge);btn.insertAdjacentHTML('beforeend',ARROW);
 if(deep){const wrap=el('div',{class:'one'},btn,box);box.id='p-'+k;box.hidden=true;btn.onclick=()=>{const on=box.hidden;for(const g of GROUPS)if(inMore(g[0])&&DD[g[0]]){DD[g[0]].box.hidden=true;DD[g[0]].btn.setAttribute('aria-expanded','false')}box.hidden=!on;btn.setAttribute('aria-expanded',String(on));if(on)wrap.scrollIntoView({block:'nearest'})};more.append(wrap);DD[k]={name,btn,badge,rows,heads,foot:{},wrap,box};return}
-const clear=el('button',{type:'button',class:'link'},'Clear'),x=el('button',{type:'button',class:'x','aria-label':'Close '+name},'×'),foot=el('footer',{hidden:true},clear),panel=el('div',{class:'panel'+(k==='flavor'||k==='family'?' mid':''),id:'p-'+k,role:'group','aria-label':name,hidden:true},el('div',{class:'head'},el('h2',{},name),x),note?el('p',{},note):null,box,foot);
+const clear=el('button',{type:'button',class:'link'},'Clear'),x=el('button',{type:'button',class:'x','aria-label':'Close '+name},'×'),foot=el('footer',{hidden:true},clear),panel=el('div',{class:'panel'+(k==='flavor'||rows.length>14?' mid':''),id:'p-'+k,role:'group','aria-label':name,hidden:true},el('div',{class:'head'},el('h2',{},name),x),note?el('p',{},note):null,box,foot);
 btn.onclick=()=>openDD(k);clear.onclick=()=>{delete st.pick[k];draw()};x.onclick=()=>shut(1);
 const wrap=el('div',{class:'dd'},btn,panel);$('pills').append(wrap);DD[k]={name,btn,panel,badge,rows,heads,foot,wrap}});
-{const name='More categories',badge=el('b',{hidden:true}),btn=el('button',{type:'button',class:'pill','aria-expanded':'false','aria-controls':'p-more'},name,badge),clear=el('button',{type:'button',class:'link'},'Clear'),x=el('button',{type:'button',class:'x','aria-label':'Close '+name},'×'),foot=el('footer',{hidden:true},clear),panel=el('div',{class:'panel',id:'p-more',role:'group','aria-label':name,hidden:true},el('div',{class:'head'},el('h2',{},name),x),el('div',{class:'opts'},more),foot),wrap=el('div',{class:'dd'},btn,panel);btn.insertAdjacentHTML('beforeend',ARROW);btn.onclick=()=>openDD('more');x.onclick=()=>shut(1);clear.onclick=()=>{for(const[k]of GROUPS)if(inMore(k))delete st.pick[k];draw()};$('pills').append(wrap);DD.more={name,btn,panel,badge,foot,wrap}}
-for(const r of R)cards[r.id]=card(r)};
+if(GROUPS.some(g=>inMore(g[0]))){const name='More categories',badge=el('b',{hidden:true}),btn=el('button',{type:'button',class:'pill','aria-expanded':'false','aria-controls':'p-more'},name,badge),clear=el('button',{type:'button',class:'link'},'Clear'),x=el('button',{type:'button',class:'x','aria-label':'Close '+name},'×'),foot=el('footer',{hidden:true},clear),panel=el('div',{class:'panel',id:'p-more',role:'group','aria-label':name,hidden:true},el('div',{class:'head'},el('h2',{},name),x),el('div',{class:'opts'},more),foot),wrap=el('div',{class:'dd'},btn,panel);btn.insertAdjacentHTML('beforeend',ARROW);btn.onclick=()=>openDD('more');x.onclick=()=>shut(1);clear.onclick=()=>{for(const[k]of GROUPS)if(inMore(k))delete st.pick[k];draw()};$('pills').append(wrap);DD.more={name,btn,panel,badge,foot,wrap}}};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&opened){e.preventDefault();shut(1)}});
 // A click that closes a dropdown should not also open the cookie underneath
 let hush=0;addEventListener('pointerdown',e=>{hush=0;if(opened&&!DD[opened].wrap.contains(e.target)){hush=$('grid').contains(e.target);shut()}});
@@ -552,7 +562,7 @@ for(const[k,,all]of GROUPS){const d=DD[k],pool=base.filter(r=>passes(r,all?'':k)
 for(const o of d.rows){const on=!!st.pick[k]?.includes(o.v);o.c.checked=on;o.num.textContent=n[o.v]||0;o.row.hidden=!on&&!n[o.v];if(!o.row.hidden)left++}
 for(const h of d.heads){h.part.hidden=h.mine.every(o=>o.row.hidden);const n=h.mine.filter(o=>o.c.checked).length;h.tag.hidden=!n;h.tag.textContent=n}
 const c=st.pick[k]?.length||0;d.badge.hidden=!c;d.badge.textContent=c;d.btn.classList.toggle('on',!!c);d.wrap.classList.toggle('has',!!c);d.btn.disabled=!left;d.btn.setAttribute('aria-label',d.name+(c?`, ${c} picked`:''));d.foot.hidden=!c}
-{const c=GROUPS.reduce((t,[k])=>t+(inMore(k)?st.pick[k]?.length||0:0),0),d=DD.more;d.badge.hidden=!c;d.badge.textContent=c;d.btn.classList.toggle('on',!!c);d.btn.setAttribute('aria-label',d.name+(c?`, ${c} picked`:''));d.foot.hidden=!c}
+if(DD.more){const c=GROUPS.reduce((t,[k])=>t+(inMore(k)?st.pick[k]?.length||0:0),0),d=DD.more;d.badge.hidden=!c;d.badge.textContent=c;d.btn.classList.toggle('on',!!c);d.btn.setAttribute('aria-label',d.name+(c?`, ${c} picked`:''));d.foot.hidden=!c}
 for(const r of hit){let why='';if(typed)for(const w of p.t)if(!has(r._n,w)&&!has(r._t,w)){const f=r.ingredients.flatMap(g=>g[1]).find(i=>has(words(i),w));if(f){why='Has '+f.replace(/^[\d\s/–.-]*(to [\d\s/]+)?(large |heaping |scant )?(cups?|teaspoons?|tablespoons?|oz|ounces?|lb|pounds?|sticks?|cans?|boxe?s?|packages?)?\s*(plus [\d\s/]+ \w+ )?(\([^)]*\)\s*)?(of )?/i,'').split(/[,(]/)[0].trim().toLowerCase();break}}
 cards[r.id]._p.textContent=why||(st.sort==='few'?[r.n+' ingredients',mins(r.time)]:st.sort==='easy'?[r.level,mins(r.time)]:[mins(r.time),r.form,r.texture[0]]).join('\u00a0· ')}
 $('grid').replaceChildren(...hit.map(r=>cards[r.id]));
@@ -582,7 +592,7 @@ pick.onchange=()=>{k=SIZE[r.id]=+pick.value;size();if(bag.items.some(i=>i.r===r.
 const tags=GROUPS.filter(([k])=>!['diet','timeTag','level'].includes(k)).flatMap(([k])=>vals(r,k).map(v=>{const b=el('button',{type:'button',class:'chip'},label(k,v));b.onclick=()=>{st.q=$('q').value='';st.pick={[k]:[v]};st.y=0;location.hash='all'};return b}));
 a.replaceChildren(back,el('div',{class:'sheet'},el('div',{class:'hero'},fig,el('div',{class:'about'},el('h2',{},r.name),r.also?el('p',{class:'aka'},'Also called '+r.also):null,
 el('dl',{class:'facts'},fact(r.timeEst?'Takes about':'Takes',mins(r.time),[r.timeNote,r.timeEst?'Estimated from the steps':''].filter(Boolean).join('. ')),made,fact('Difficulty',r.level),fact('Texture',r.texture.join(', ')),fact('Contains',r.has.length?r.has.join(', ').replace(/^./,c=>c.toUpperCase()):'No dairy, eggs or nuts')),
-el('div',{class:'acts'},heart(r,1),el('a',{class:'btn full',href:r.url,target:'_blank',rel:'noopener'},'See the original recipe')),el('p',{style:'margin:20px 0 0'},'Recipe from ',el('a',{href:r.url,target:'_blank',rel:'noopener'},r.source)))),el('div',{class:'cook'},ing,steps),el('div',{class:'tags'},el('h3',{},'Find more like this'),el('div',{},...tags))));paintFav(r.id)};
+el('div',{class:'acts'},heart(r,1),el('a',{class:'btn full',href:r.url,target:'_blank',rel:'noopener'},'See the original recipe')))),el('div',{class:'cook'},ing,steps),el('div',{class:'tags'},el('h3',{},'Find more like this'),el('div',{},...tags))));paintFav(r.id)};
 
 /* ---- shopping list page ---- */
 const cookieOf=i=>byId[i.r]?byId[i.r].name+(i.k?` (${sizeName(i.k)})`:''):'',plainList=()=>{const todo=lines().filter(l=>!l.got),who=[...new Set(todo.flatMap(l=>l.l.map(cookieOf)))].filter(Boolean);
@@ -621,12 +631,16 @@ $('home').onclick=()=>{st.q=$('q').value='';st.pick={};st.y=0;if(view==='all')dr
 addEventListener('pointermove',e=>{for(const c of document.querySelectorAll('.eye')){const b=c.getBoundingClientRect(),x=e.clientX-b.x-b.width/2,y=e.clientY-b.y-b.height/2,d=Math.hypot(x,y)||1,m=Math.min(2.600,d/30);c.style.transform=`translate(${x/d*m-1.200}px,${y/d*m-1}px)`}},{passive:true});
 // Once the categories have scrolled away, the search bar that stays gets a line under it
 new IntersectionObserver(([e])=>$('find').classList.toggle('stuck',!e.isIntersecting),{rootMargin:'-60px 0px 0px'}).observe($('filters'));
+// On a computer the heart and cart live in the banner, and move beside the search bar once the banner has scrolled away
+const nav=document.querySelector('.mine'),banner=document.querySelector('.top');let up=true;
+const seat=()=>{const home=WIDE.matches&&up?banner:$('find').querySelector('.wrap');if(nav.parentNode!==home)home.append(nav)};seat();WIDE.addEventListener('change',seat);
+new IntersectionObserver(([e])=>{up=banner.hidden||e.isIntersecting;seat()}).observe(banner);
 if(matchMedia('(max-width:385px)').matches)$('q').placeholder='Search cookies';
 const start=async s=>{if(s?.pick){const{q,pick,sort,y,of}=s;Object.assign(st,{q,pick,sort,y,of});if(s.bag?.at>bag.at)bag=tidy(s.bag)}$('q').value=st.q;if(!['az','quick','easy','few'].includes(st.sort))st.sort='az';$('sort').value=st.sort;
 try{const a=await fetch('recipes.json');if(!a.ok)throw 0;R=await a.json()}catch{$('count').textContent='The recipes did not load';$('grid').replaceChildren(el('li',{class:'empty'},'Refresh the page to try again.'));return}
 R.forEach((r,i)=>{r._o=i;r._n=words(r.name+' '+r.also);r._t=words([...r.flavor,r.form,label('form',r.form),...r.texture,...r.holiday,...r.family,r.method,...r.origin,r.words,r.source,...r.extra,...r.diet.filter(d=>/^(Glut|Veg|Dairy-)/.test(d))].join(' '));r._i=[...new Set(words(r.ingredients.flatMap(g=>g[1]).join(' ')))];byId[r.id]=r});VOC=[...new Set(R.flatMap(r=>[...r._n,...r._t,...r._i]))].filter(w=>w.length>3);
 for(const k in st.pick){const g=GROUPS.find(g=>g[0]===k);st.pick[k]=g?st.pick[k].filter(v=>R.some(r=>vals(r,k).includes(v))):[];if(!st.pick[k].length)delete st.pick[k]}
-build();paintFav();paintBag();addEventListener('hashchange',()=>route());route(1)};
+for(const r of R)cards[r.id]=card(r);build();refit();paintFav();paintBag();addEventListener('resize',refit);document.fonts?.ready.then(refit);addEventListener('hashchange',()=>route());route(1)};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
