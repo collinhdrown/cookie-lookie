@@ -36,7 +36,7 @@ a{color:var(--cherry)}button,input,select{font:inherit;color:inherit}button{curs
 .logo{font:800 clamp(36px,6.4vw,58px)/1 var(--show);color:var(--cherry);text-decoration:none;display:flex;align-items:center;flex-wrap:wrap;column-gap:.24em;letter-spacing:-.01em}
 .logo span{display:inline-flex;align-items:center}.logo svg{width:.68em;height:.68em;margin:0 .02em;transform:translateY(.05em)}
 .logo .eye{transition:transform .18s}
-.for{margin:2px 0 0;text-align:center;font:400 clamp(19px,2.400vw,25px)/1.4 Pacifico,"Brush Script MT","Snell Roundhand",cursive;color:var(--ink);transform:rotate(-3deg)}
+.for{margin:2px 0 0;text-align:center;font:400 clamp(19px,2.400vw,25px)/1.4 Pacifico,"Brush Script MT","Snell Roundhand",cursive;color:var(--ink);opacity:.8}
 @media(max-width:480px){.top{padding:10px 0 8px}.top .wrap{flex-wrap:nowrap;gap:8px}.top .word{display:none}.logo{font-size:clamp(25px,calc((100vw - 138px)/6.65),44px);flex-wrap:nowrap;white-space:nowrap}
 .name{flex:none}.for{margin:0;font-size:clamp(17px,4.900vw,21px);line-height:1.3;white-space:nowrap}
 .mine{flex:none;flex-wrap:nowrap;gap:7px}.mine .btn{position:relative;width:44px;padding:0;justify-content:center}.mine .n{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;padding:0 5px;border-radius:99px;background:var(--butter);color:#3a1620;font-size:14px;line-height:22px;text-align:center}.mine .n[data-n="0"]{display:none}}
@@ -358,7 +358,7 @@ const steps=el('div',{class:'steps'},el('h3',{},'Steps'),el('ol',{},...r.steps.m
 steps.append(el('p',{style:'margin:26px 0 0'},el('a',{class:'btn full',href:r.url,target:'_blank',rel:'noopener'},'See the original recipe')));
 const made=fact('Makes',' ',r.makesEst?'Estimated':''),how=r.steps.join(' '),pans=/\b(pan|dish)\b/.test(how)&&r.form==='Bar'&&!/\b(2|two) pans\b/.test(how);
 const size=()=>{adds.forEach(([t],i)=>shown[i].textContent=frac(batch(t,k)));made.querySelector('dd').firstChild.data=frac(yieldOf(r.makes,k));
-tip.textContent=k===1?'':[k<1&&adds.some(([t])=>/1\/2 [a-z -]*(egg|yolk)/i.test(batch(t,k)))?'For half an egg, beat one and use half of it.':'',pans?k>1?`Use ${k} pans the size the steps call for.`:/9 ?x ?13|13 ?x ?9/.test(how)?'Use an 8x8 pan instead of a 9x13.':'Use a pan about half the size.':'',/\d (cups?|teaspoons?|tablespoons?|oz)\b/.test(how)?'The steps don\u2019t change, so go by the amounts in this list.':''].filter(Boolean).join(' ')};size();
+tip.textContent=k===1?'':[k<1&&adds.some(([t])=>/1\/2 [a-z -]*(egg|yolk)/i.test(batch(t,k)))?'For half an egg, beat one and use half of it.':'',pans?k>1?`Use ${k} pans the same size the steps call for.`:/9 ?x ?13|13 ?x ?9/.test(how)?'Use an 8x8 pan instead of a 9x13.':'Use a pan about half the size.':'',/\d (cups?|teaspoons?|tablespoons?|oz)\b/.test(how)?'The steps don\u2019t change, so go by the amounts in this list.':''].filter(Boolean).join(' ')};size();
 pick.onchange=()=>{k=SIZE[r.id]=+pick.value;size();if(bag.items.some(i=>i.r===r.id))setBag(bag.items.map(i=>{if(i.r!==r.id)return i;const{k:_,...o}=i;return k===1?o:{...o,k}}))};
 const tags=GROUPS.filter(([k])=>k!=='diet').flatMap(([k])=>vals(r,k).map(v=>{const b=el('button',{type:'button',class:'chip'},label(k,v));b.onclick=()=>{st.q=$('q').value='';st.pick={[k]:[v]};st.y=0;location.hash='all'};return b}));
 a.replaceChildren(back,el('div',{class:'sheet'},el('div',{class:'hero'},fig,el('div',{class:'about'},el('h2',{},r.name),r.also?el('p',{class:'aka'},'Also called '+r.also):null,
