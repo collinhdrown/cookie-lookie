@@ -691,6 +691,10 @@ if(kind==='caramel')o+=spots(10,20).map(([x,y],i)=>i%3?solo(`M${n(x-5)} ${n(y+2)
 if(kind==='tira')o+=specks([],1,2)+Array.from({length:120},()=>{const[x,y]=at(.02+rnd()*.96,.03+rnd()*.94);return dot(x,y,.7+rnd()*1.3,rnd()<.75?'#7d5a48':'#4a2f25')}).join('');
 return o};
 return solo1?G(56,246-H,one(1))+berryHalf(338,214,1.02,-14):G(154,186-H,one())+G(36,246-H,one(1))},
+starfold:()=>{const one=s=>{const q=(x,y)=>`${n(x*s)} ${n(y*s)}`,blade=()=>P(`M0 0L${q(.3,-.42)}Q${q(.62,-.8)} ${q(.94,-1.02)}Q${q(1.04,-1.04)} ${q(1.03,-.93)}Q${q(1.0,-.45)} ${q(.88,.04)}L0 0Z`)
++P(`M${q(.03,-.03)}Q${q(.26,-.3)} ${q(.42,-.52)}Q${q(.52,-.63)} ${q(.62,-.56)}Q${q(.79,-.42)} ${q(.79,-.2)}Q${q(.8,-.04)} ${q(.66,-.02)}Q${q(.34,.02)} ${q(.03,-.03)}Z`,A,dark(A),2.4)+solo(`M${q(.53,-.44)}Q${q(.63,-.41)} ${q(.67,-.3)}`,'none',2.6,'#fdf0cf'),
+flap=()=>P(`M${q(-.05,-.03)}Q${q(.35,.0)} ${q(.88,.0)}Q${q(1.0,.05)} ${q(.92,.17)}Q${q(.72,.38)} ${q(.46,.47)}Q${q(.18,.3)} ${q(-.03,.06)}Z`,lite(B,.14),D)+solo(`M${q(.3,.1)}Q${q(.52,.12)} ${q(.74,.12)}`,'none',1.4);
+return[0,90,180,270].map(r=>G(0,0,blade(),r)).join('')+[0,90,180,270].map(r=>G(0,0,flap(),r)).join('')};return G(270,112,one(60),10)+G(134,164,one(74),-6)},
 flute:()=>few(s=>P(scallop(s*.96,16))+solo(blob(s*.8,.01,20),'none',.8)+(has('dust')?snow(s*.8):'')+on(s*.7,5)+(has('sugar')?glit(s*.8):'')),
 bloom:()=>few(s=>P(scallop(s*.8,6))+(has('sugar')||has('cinn')?glit(s*.92):'')+on(s*.6,4)),
 flutering:()=>three(s=>{const h=s*.4;return`<path fill-rule="evenodd" d="${scallop(s*.98,14)}M${n(-h)} 0A${n(h)} ${n(h)} 0 1 0 ${n(h)} 0A${n(h)} ${n(h)} 0 1 0 ${n(-h)} 0Z" fill="${B}" stroke="${D}" stroke-width="3"/>`+Array.from({length:30},(_,i)=>{const a=i*2.4,z=s*(.5+rnd()*.4),x=z*Math.cos(a),y=z*Math.sin(a),q=2+rnd()*1.8,b=rnd()*2;return solo('M'+[0,1,2,3].map(k=>n(x+q*1.4*Math.cos(b+k*PI/2))+' '+n(y+q*1.4*Math.sin(b+k*PI/2))).join('L')+'Z','#fffdf7',.95)}).join('')},70),
