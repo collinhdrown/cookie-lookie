@@ -170,7 +170,7 @@ dialog .oops:empty{display:none}
 .heart svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linejoin:round;transition:transform .15s}.heart[aria-pressed=true] svg{fill:currentColor}.heart:active svg{transform:scale(1.25)}
 .empty{background:var(--paper);border-radius:18px;padding:30px 24px;max-width:560px;text-align:left}.empty h3{font-size:27px;margin-bottom:8px}.empty p{margin:0 0 16px}
 @media(max-width:560px){.grid{gap:12px}.card h3{font-size:20px}.card p{font-size:15.5px}.main{padding-block:8px 48px}.tools{gap:8px 14px;margin-bottom:12px}}
-.sizer{display:none}@media(max-width:760px){.sizer{display:grid;place-items:center;flex:none;width:44px;height:44px;margin-left:auto;padding:0;border:1.6px solid var(--ink);border-radius:50%;background:var(--paper);color:var(--ink);cursor:pointer}.sizer[hidden]{display:none}.sizer svg{width:21px;height:21px;fill:currentColor}.sizer:active svg{transform:scale(.9)}
+.sizer{display:none}@media(max-width:760px){.sizer{display:grid;place-items:center end;flex:none;width:44px;height:44px;margin-left:auto;padding:0;border:0;border-radius:8px;background:none;color:var(--ink);cursor:pointer}.sizer[hidden]{display:none}.sizer svg{width:27px;height:27px;fill:currentColor}.sizer:active svg{transform:scale(.9)}
 [data-tiles=s] .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 9px}[data-tiles=s] .card{contain-intrinsic-size:auto 150px}[data-tiles=s] .card .pic{border-radius:12px}[data-tiles=s] .card a::after{border-radius:12px}[data-tiles=s] .card h3{font-size:15.5px;line-height:1.14;padding:6px 1px 1px;overflow-wrap:break-word}[data-tiles=s] .card p{font-size:13.5px;line-height:1.3;padding:0 0 6px}
 [data-tiles=s] .heart{width:38px;height:38px;top:-2px;right:-3px}[data-tiles=s] .heart svg{width:19px;height:19px}[data-tiles=s] .star{font-size:12.5px;top:5px;left:7px;-webkit-text-stroke:.25px}[data-tiles=s] .card:has(.star) .pic img,[data-tiles=s] .card:has(.star):hover .pic img{transform:scale(.86) translate(-2%,10%)}
 [data-tiles=s] .favs .tuck{width:38px;height:34px;top:25px;right:-3px}[data-tiles=s] .tuck .fold{width:19px;height:19px}[data-tiles=s] .favs .card .pic img,[data-tiles=s] .favs .card:has(.star) .pic img,[data-tiles=s] .favs .card:has(.star):hover .pic img{transform:scale(.72) translate(-19%,16%)}[data-tiles=s] .card .pic.bare{padding:24px 6px 6px}[data-tiles=s] .card .pic.bare h3{font-size:14px;padding:0}[data-tiles=s] .favs .card .pic.bare{padding:8px 30px 8px 6px}[data-tiles=s] .favs .card .pic.bare h3{font-size:12.5px}
@@ -182,8 +182,8 @@ dialog .oops:empty{display:none}
 <div class="main" id="list">
 <section aria-label="Cookies"><nav class="folders" id="folders" aria-label="Folders" hidden></nav><div class="tools"><h2 id="count" aria-live="polite">Opening the cookie box…</h2>
 <button class="btn dash" id="newf" type="button" hidden>+ New folder</button>
-<button type="button" class="sizer" id="tiles"></button>
-<label><span>Sort by</span> <select id="sort"><option value="az">A to Z</option><option value="top">Highly rated first</option><option value="quick">Quickest recipes</option><option value="easy">Easiest to make</option><option value="few">Fewest ingredients</option></select></label></div>
+<button class="btn" id="lucky" type="button">Surprise me</button>
+<label><span>Sort by</span> <select id="sort"><option value="az">A to Z</option><option value="top">Highly rated first</option><option value="quick">Quickest recipes</option><option value="easy">Easiest to make</option><option value="few">Fewest ingredients</option></select></label><button type="button" class="sizer" id="tiles"></button></div>
 <div class="tidy" id="tidy" hidden></div><div class="picked" id="picked"></div><ul class="grid" id="grid"></ul><div class="empty" id="empty" hidden></div></section>
 </div>
 
@@ -800,7 +800,7 @@ const ink=i=>{const r=i._r;i.src='data:image/svg+xml,'+encodeURIComponent(inked(
 const alt=r=>`Drawing of ${r.name.toLowerCase()}`,sketch=(r,now)=>{const i=el('img',{alt:alt(r)});i._r=r;now?ink(i):near.observe(i);return i};
 // the size of the tiles on a phone: s is three across, m two, l one. It is remembered on this device
 const LT='cookie-lookie-tiles',phoneWide=matchMedia('(max-width:760px)');let tiles='m';try{const v=localStorage.getItem(LT);if(v==='s'||v==='l')tiles=v}catch{}
-const tileNow=()=>phoneWide.matches?tiles:'m',SQ={s:[3,5,3.500],m:[2,8.500,4],l:[1,21,0]};
+const tileNow=()=>phoneWide.matches?tiles:'m',SQ={s:[3,5,3],m:[2,8.500,4],l:[1,21,0]};
 const sharp=i=>{if(!DRAWN||!i.src.includes('.webp'))return;const has=i.src.includes('/big/'),want=tileNow()==='l';if(want&&!has)i.src=i.src.replace(DRAWN,DRAWN+'big/');};
 const paintTiles=()=>{document.documentElement.dataset.tiles=tiles;const b=$('tiles'),[k,s,g]=SQ[tiles],name={s:'small',m:'medium',l:'large'};b.innerHTML='<svg viewBox="0 0 21 21" aria-hidden="true">'+Array.from({length:k*k},(_,i)=>`<rect x="${(i%k)*(s+g)}" y="${Math.floor(i/k)*(s+g)}" width="${s}" height="${s}" rx="${k===1?4:k===2?2.200:1.300}"/>`).join('')+'</svg>';b.setAttribute('aria-label',`Picture size: ${name[tiles]}. Change to ${name[{m:'l',l:'s',s:'m'}[tiles]]}`);b.title='Picture size'};
 const pic=(r,big)=>{if(r.plain)return el('span',{class:'initial','aria-hidden':'true'},r.name.trim().charAt(0).toUpperCase());if(!DRAWN||r.own)return sketch(r,big);const v='.webp'+(r.pv?'?'+r.pv:''),small=DRAWN+r.id+v,i=el('img',{alt:alt(r)});if(big)i.style.backgroundImage=`url(${small})`;else i.loading='lazy';i.decoding='async';i.onerror=()=>i.replaceWith(sketch(r,big));i.src=big?DRAWN+'big/'+r.id+v:small;return i};
@@ -856,7 +856,7 @@ $('grid').replaceChildren(...hit.map(r=>cards[r.id]));
 const n=hit.length,word=n===1?'cookie':'cookies';$('count').textContent=here?(n?`${n} ${word}`:here.name):only?(n?`${n} favorite${n===1?'':'s'}`:'Favorites'):n===R.length?`All ${n} cookies`:`${n} ${word}`;
 const pk=$('picked');pk.replaceChildren(...Object.entries(st.pick).flatMap(([k,a])=>a.map(v=>{const b=el('button',{type:'button','aria-label':`Remove filter ${label(k,v)}`},label(k,v)+' ×');b.onclick=()=>togglePick(k,v);return b})));
 if(count()){const b=el('button',{type:'button',class:'all'},'Clear filters');b.onclick=()=>{st.pick={};draw()};pk.append(b)}
-$('clearq').hidden=!st.q;$('tiles').hidden=!n;const asked=view==='all'&&!!st.q.trim();$('seeall').hidden=!asked;if(view==='all')$('topbar').hidden=!asked;
+$('clearq').hidden=!st.q;$('lucky').hidden=only||n<2;$('tiles').hidden=!n;const asked=view==='all'&&!!st.q.trim();$('seeall').hidden=!asked;if(view==='all')$('topbar').hidden=!asked;
 const e=$('empty');e.hidden=!!n;if(!n&&here&&!inside(here).length)e.replaceChildren(el('h3',{},'Nothing in here yet'),el('p',{},(fav.size?'Pick from your favorites, or open':'Open')+' any cookie, tap Save and choose this folder.'),...(fav.size?[btn('Add cookies',1,()=>fillFolder(here))]:[]));
 else if(!n){const none=only&&!fav.size;const b=btn('Clear search and filters',1,()=>{st.q=$('q').value='';st.pick={};draw()});
 e.replaceChildren(el('h3',{},none?'No favorites yet':'No cookies match that'),el('p',{},none?'Tap the heart on any cookie to keep it here.':st.q?`Nothing fits “${st.q}”${count()?' with these filters':''}. Try one word, like lemon or oat.`:'Try taking off a filter.'),...(none||view==='all'&&st.q.trim()?[]:[b]))}
@@ -1130,6 +1130,7 @@ $('q').oninput=e=>{st.q=e.target.value;draw();const top=$($('topbar').hidden?'li
 $('q').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 $('clearq').onclick=()=>{st.q=$('q').value='';draw();$('q').focus()};$('sort').onchange=e=>{st.sort=e.target.value;draw()};
 paintTiles();$('tiles').onclick=()=>{tiles={m:'l',l:'s',s:'m'}[tiles];try{localStorage.setItem(LT,tiles)}catch{}paintTiles();draw()};phoneWide.addEventListener('change',()=>draw());
+$('lucky').onclick=()=>{const c=$('grid').querySelectorAll('.card a');location.hash=c[Math.floor(Math.random()*c.length)].hash};
 $('seeall').onclick=()=>{st.q=$('q').value='';st.pick={};draw();scrollTo(0,0);$('q').blur()};
 $('home').onclick=()=>{st.q=$('q').value='';st.pick={};st.y=0;if(view==='all')draw()};
 addEventListener('pointermove',e=>{for(const c of document.querySelectorAll('.eye')){const b=c.getBoundingClientRect(),x=e.clientX-b.x-b.width/2,y=e.clientY-b.y-b.height/2,d=Math.hypot(x,y)||1,m=Math.min(2.600,d/30);c.style.transform=`translate(${x/d*m-1.200}px,${y/d*m-1}px)`}},{passive:true});
