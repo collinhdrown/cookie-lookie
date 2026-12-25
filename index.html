@@ -111,7 +111,7 @@ input[type=checkbox]{appearance:none;-webkit-appearance:none;width:22px;height:2
 .tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:14px}
 .tools h2{font-size:clamp(22px,2.6vw,27px);margin-right:auto}
 .tools select{height:44px;min-width:168px}.tools label span{font-size:16px;margin-right:3px}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 0 14px}.topbar[hidden],.topbar [hidden]{display:none}.topbar.on-list{padding:10px 0 4px}.topbar.slim{max-width:820px;margin-inline:auto}.topbar .mine .n{box-shadow:0 0 0 1.5px var(--cream)}.topbar .mine{margin-left:auto;flex:none}#back{display:block;min-width:0;height:44px;min-height:0;padding-block:0;line-height:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#newf{flex:none}.tools.near h2{margin-right:0}.tools.near label{margin-left:auto}@media(max-width:560px){.tools.near label{margin-left:0}}
+.empty p:last-child{margin-bottom:0}.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 0 14px}.topbar[hidden],.topbar [hidden]{display:none}.topbar.on-list{padding:10px 0 4px}.topbar.slim{max-width:820px;margin-inline:auto}.topbar .mine .n{box-shadow:0 0 0 1.5px var(--cream)}.topbar .mine{margin-left:auto;flex:none}#back{display:block;min-width:0;height:44px;min-height:0;padding-block:0;line-height:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#newf{flex:none}.tools.near h2{margin-right:0}.tools.near label{margin-left:auto}@media(max-width:560px){.tools.near label{margin-left:0}}
 .btn.dash{border-style:dashed;background:none}
 .about [data-save]{gap:8px}.about [data-save] svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}.about [data-save][aria-pressed=true] svg{fill:currentColor}
 .more{display:flex;align-items:center;width:100%;min-height:46px;padding:4px 10px;border:0;border-radius:12px;background:none;text-align:left;font-size:inherit}.more b{width:22px;margin-right:11px;text-align:center;font-size:26px;line-height:1;font-weight:400}@media(hover:hover){.more:hover{background:var(--cream)}}
@@ -653,9 +653,9 @@ const n=hit.length,word=n===1?'cookie':'cookies';$('count').textContent=here?(n?
 const pk=$('picked');pk.replaceChildren(...Object.entries(st.pick).flatMap(([k,a])=>a.map(v=>{const b=el('button',{type:'button','aria-label':`Remove filter ${label(k,v)}`},label(k,v)+' ×');b.onclick=()=>togglePick(k,v);return b})));
 if(count()){const b=el('button',{type:'button',class:'all'},'Clear filters');b.onclick=()=>{st.pick={};draw()};pk.append(b)}
 $('clearq').hidden=!st.q;$('lucky').hidden=only||n<2;
-const e=$('empty');e.hidden=!!n;if(!n&&here&&!inside(here).length)e.replaceChildren(el('h3',{},'Nothing in here yet'),el('p',{},(fav.size?'Pick from your favorites, or open':'Open')+' any cookie, tap Save and choose this folder.'),fav.size?btn('Add cookies',1,()=>fillFolder(here)):btn('See all cookies',1,()=>{location.hash='all'}));
-else if(!n){const none=only&&!fav.size;const b=el('button',{type:'button',class:'btn full'},none?'See all cookies':'Clear search and filters');b.onclick=()=>{if(none)location.hash='all';else{st.q=$('q').value='';st.pick={};draw()}};
-e.replaceChildren(el('h3',{},none?'No favorites yet':'No cookies match that'),el('p',{},none?'Tap the heart on any cookie to keep it here.':st.q?`Nothing fits “${st.q}”${count()?' with these filters':''}. Try one word, like lemon or oat.`:'Try taking off a filter.'),b)}
+const e=$('empty');e.hidden=!!n;if(!n&&here&&!inside(here).length)e.replaceChildren(el('h3',{},'Nothing in here yet'),el('p',{},(fav.size?'Pick from your favorites, or open':'Open')+' any cookie, tap Save and choose this folder.'),...(fav.size?[btn('Add cookies',1,()=>fillFolder(here))]:[]));
+else if(!n){const none=only&&!fav.size;const b=btn('Clear search and filters',1,()=>{st.q=$('q').value='';st.pick={};draw()});
+e.replaceChildren(el('h3',{},none?'No favorites yet':'No cookies match that'),el('p',{},none?'Tap the heart on any cookie to keep it here.':st.q?`Nothing fits “${st.q}”${count()?' with these filters':''}. Try one word, like lemon or oat.`:'Try taking off a filter.'),...(none?[]:[b]))}
 snap()};
 
 /* ---- recipe ---- */
