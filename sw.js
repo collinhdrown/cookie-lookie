@@ -2,7 +2,7 @@
 // The page and every recipe are saved on the first visit. Cookie pictures are saved as they are seen, and the page draws any that are missing.
 // Each time the app opens it looks for a newer page and newer recipes, and shows them the next time it opens,
 // so there is nothing to change in this file when you edit a recipe.
-const SHELL = 'cookie-lookie-shell-12', PICTURES = 'cookie-lookie-drawings-2';
+const SHELL = 'cookie-lookie-shell-13', PICTURES = 'cookie-lookie-drawings-2', READER = 'cookie-lookie-reader-1';
 const FILES = [
   './',
   'recipes.json',
@@ -33,7 +33,7 @@ self.addEventListener('install', e => e.waitUntil(save(FILES, 'reload').then(() 
 
 self.addEventListener('activate', e => e.waitUntil((async () => {
   // Only tidy up our own boxes: other sites at the same github.io address share this storage.
-  for (const k of await caches.keys()) if (k.startsWith('cookie-lookie-') && k !== SHELL && k !== PICTURES) await caches.delete(k);
+  for (const k of await caches.keys()) if (k.startsWith('cookie-lookie-') && k !== SHELL && k !== PICTURES && k !== READER) await caches.delete(k);
   await self.clients.claim();
 })()));
 
@@ -47,9 +47,10 @@ self.addEventListener('fetch', e => {
     e.waitUntil(save(['./', 'recipes.json'], 'no-cache').catch(() => {}));
     return;
   }
-  if (path.startsWith('drawings/')) {
+  // The photo reader is big, so it is only fetched when someone first reads a photo, and kept after that
+  if (path.startsWith('drawings/') || path.startsWith('reader/')) {
     e.respondWith((async () => {
-      const box = await caches.open(PICTURES), old = await box.match(request);
+      const box = await caches.open(path.startsWith('reader/') ? READER : PICTURES), old = await box.match(request);
       if (old) return old;
       const r = await fetch(request);
       if (r.ok) e.waitUntil(box.put(request, r.clone()));
