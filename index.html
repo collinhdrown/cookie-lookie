@@ -170,7 +170,7 @@ dialog .oops:empty{display:none}
 .heart svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linejoin:round;transition:transform .15s}.heart[aria-pressed=true] svg{fill:currentColor}.heart:active svg{transform:scale(1.25)}
 .empty{background:var(--paper);border-radius:18px;padding:30px 24px;max-width:560px;text-align:left}.empty h3{font-size:27px;margin-bottom:8px}.empty p{margin:0 0 16px}
 @media(max-width:560px){.grid{gap:12px}.card h3{font-size:20px}.card p{font-size:15.5px}.main{padding-block:8px 48px}.tools{gap:8px 14px;margin-bottom:12px}}
-.sizer{display:none}@media(max-width:760px){.sizer{display:grid;place-items:center;flex:none;width:44px;height:44px;margin-left:-4px;padding:0;border:1.6px solid var(--ink);border-radius:50%;background:var(--paper);color:var(--ink);cursor:pointer}.sizer svg{width:21px;height:21px;fill:currentColor}.sizer:active svg{transform:scale(.9)}
+.sizer{display:none}@media(max-width:760px){.sizer{display:grid;place-items:center;flex:none;width:44px;height:44px;margin-left:auto;padding:0;border:1.6px solid var(--ink);border-radius:50%;background:var(--paper);color:var(--ink);cursor:pointer}.sizer[hidden]{display:none}.sizer svg{width:21px;height:21px;fill:currentColor}.sizer:active svg{transform:scale(.9)}
 [data-tiles=s] .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 9px}[data-tiles=s] .card{contain-intrinsic-size:auto 150px}[data-tiles=s] .card .pic{border-radius:12px}[data-tiles=s] .card a::after{border-radius:12px}[data-tiles=s] .card h3{font-size:15.5px;line-height:1.14;padding:6px 1px 1px;overflow-wrap:break-word}[data-tiles=s] .card p{font-size:13.5px;line-height:1.3;padding:0 0 6px}
 [data-tiles=s] .heart{width:38px;height:38px;top:-2px;right:-3px}[data-tiles=s] .heart svg{width:19px;height:19px}[data-tiles=s] .star{font-size:12.5px;top:5px;left:7px;-webkit-text-stroke:.25px}[data-tiles=s] .card:has(.star) .pic img,[data-tiles=s] .card:has(.star):hover .pic img{transform:scale(.86) translate(-2%,10%)}
 [data-tiles=s] .favs .tuck{width:38px;height:34px;top:25px;right:-3px}[data-tiles=s] .tuck .fold{width:19px;height:19px}[data-tiles=s] .favs .card .pic img,[data-tiles=s] .favs .card:has(.star) .pic img,[data-tiles=s] .favs .card:has(.star):hover .pic img{transform:scale(.72) translate(-19%,16%)}[data-tiles=s] .card .pic.bare{padding:24px 6px 6px}[data-tiles=s] .card .pic.bare h3{font-size:14px;padding:0}[data-tiles=s] .favs .card .pic.bare{padding:8px 30px 8px 6px}[data-tiles=s] .favs .card .pic.bare h3{font-size:12.5px}
@@ -182,8 +182,8 @@ dialog .oops:empty{display:none}
 <div class="main" id="list">
 <section aria-label="Cookies"><nav class="folders" id="folders" aria-label="Folders" hidden></nav><div class="tools"><h2 id="count" aria-live="polite">Opening the cookie box…</h2>
 <button class="btn dash" id="newf" type="button" hidden>+ New folder</button>
-<button class="btn" id="lucky" type="button">Surprise me</button>
-<label><span>Sort by</span> <select id="sort"><option value="az">A to Z</option><option value="top">Highly rated first</option><option value="quick">Quickest recipes</option><option value="easy">Easiest to make</option><option value="few">Fewest ingredients</option></select></label><button type="button" class="sizer" id="tiles"></button></div>
+<button type="button" class="sizer" id="tiles"></button>
+<label><span>Sort by</span> <select id="sort"><option value="az">A to Z</option><option value="top">Highly rated first</option><option value="quick">Quickest recipes</option><option value="easy">Easiest to make</option><option value="few">Fewest ingredients</option></select></label></div>
 <div class="tidy" id="tidy" hidden></div><div class="picked" id="picked"></div><ul class="grid" id="grid"></ul><div class="empty" id="empty" hidden></div></section>
 </div>
 
@@ -812,7 +812,9 @@ const ARROW='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-w
 let DD={},opened='';
 const shut=focus=>{if(!opened)return;const d=DD[opened];d.panel.hidden=true;d.btn.setAttribute('aria-expanded','false');$('filters').classList.remove('open');opened='';if(focus)d.btn.focus()};
 const place=()=>{if(!opened)return;const{btn,panel}=DD[opened],b=btn.getBoundingClientRect(),w=document.documentElement.clientWidth;const end=WIDE.matches?$('pills').getBoundingClientRect().right-parseFloat(getComputedStyle($('pills')).paddingRight):w-16;panel.style.left=Math.min(0,end-b.left-panel.offsetWidth)+'px';panel.style.maxHeight=Math.max(260,innerHeight-b.bottom-24)+'px'};
-const openDD=k=>{const was=opened;shut();if(was===k)return;const d=DD[k];opened=k;d.panel.hidden=false;d.btn.setAttribute('aria-expanded','true');$('filters').classList.add('open');place();
+const fold=(box,btn,on)=>{box.hidden=!on;btn.setAttribute('aria-expanded',String(on))},anyOn=rows=>rows.some(o=>o.c.checked);
+const refold=k=>{for(const d of k==='more'?Object.values(DD).filter(d=>d.box):[DD[k]]){if(d.box)fold(d.box,d.btn,anyOn(d.rows));for(const h of d.heads||[])fold(h.set,h.tab,anyOn(h.mine))}};
+const openDD=k=>{const was=opened;shut();if(was===k)return;const d=DD[k];refold(k);opened=k;d.panel.hidden=false;d.btn.setAttribute('aria-expanded','true');$('filters').classList.add('open');place();
 if(innerWidth>640&&innerHeight-d.btn.getBoundingClientRect().bottom<360&&getComputedStyle($('filters')).position!=='sticky'){scrollBy(0,d.btn.getBoundingClientRect().top-100);place()}};
 const refit=()=>{shut();$('pills').textContent='';DD={};build();draw()};
 const build=()=>{
@@ -854,7 +856,7 @@ $('grid').replaceChildren(...hit.map(r=>cards[r.id]));
 const n=hit.length,word=n===1?'cookie':'cookies';$('count').textContent=here?(n?`${n} ${word}`:here.name):only?(n?`${n} favorite${n===1?'':'s'}`:'Favorites'):n===R.length?`All ${n} cookies`:`${n} ${word}`;
 const pk=$('picked');pk.replaceChildren(...Object.entries(st.pick).flatMap(([k,a])=>a.map(v=>{const b=el('button',{type:'button','aria-label':`Remove filter ${label(k,v)}`},label(k,v)+' ×');b.onclick=()=>togglePick(k,v);return b})));
 if(count()){const b=el('button',{type:'button',class:'all'},'Clear filters');b.onclick=()=>{st.pick={};draw()};pk.append(b)}
-$('clearq').hidden=!st.q;$('lucky').hidden=only||n<2;const asked=view==='all'&&!!st.q.trim();$('seeall').hidden=!asked;if(view==='all')$('topbar').hidden=!asked;
+$('clearq').hidden=!st.q;$('tiles').hidden=!n;const asked=view==='all'&&!!st.q.trim();$('seeall').hidden=!asked;if(view==='all')$('topbar').hidden=!asked;
 const e=$('empty');e.hidden=!!n;if(!n&&here&&!inside(here).length)e.replaceChildren(el('h3',{},'Nothing in here yet'),el('p',{},(fav.size?'Pick from your favorites, or open':'Open')+' any cookie, tap Save and choose this folder.'),...(fav.size?[btn('Add cookies',1,()=>fillFolder(here))]:[]));
 else if(!n){const none=only&&!fav.size;const b=btn('Clear search and filters',1,()=>{st.q=$('q').value='';st.pick={};draw()});
 e.replaceChildren(el('h3',{},none?'No favorites yet':'No cookies match that'),el('p',{},none?'Tap the heart on any cookie to keep it here.':st.q?`Nothing fits “${st.q}”${count()?' with these filters':''}. Try one word, like lemon or oat.`:'Try taking off a filter.'),...(none||view==='all'&&st.q.trim()?[]:[b]))}
@@ -1128,7 +1130,6 @@ $('q').oninput=e=>{st.q=e.target.value;draw();const top=$($('topbar').hidden?'li
 $('q').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 $('clearq').onclick=()=>{st.q=$('q').value='';draw();$('q').focus()};$('sort').onchange=e=>{st.sort=e.target.value;draw()};
 paintTiles();$('tiles').onclick=()=>{tiles={m:'l',l:'s',s:'m'}[tiles];try{localStorage.setItem(LT,tiles)}catch{}paintTiles();draw()};phoneWide.addEventListener('change',()=>draw());
-$('lucky').onclick=()=>{const c=$('grid').querySelectorAll('.card a');location.hash=c[Math.floor(Math.random()*c.length)].hash};
 $('seeall').onclick=()=>{st.q=$('q').value='';st.pick={};draw();scrollTo(0,0);$('q').blur()};
 $('home').onclick=()=>{st.q=$('q').value='';st.pick={};st.y=0;if(view==='all')draw()};
 addEventListener('pointermove',e=>{for(const c of document.querySelectorAll('.eye')){const b=c.getBoundingClientRect(),x=e.clientX-b.x-b.width/2,y=e.clientY-b.y-b.height/2,d=Math.hypot(x,y)||1,m=Math.min(2.600,d/30);c.style.transform=`translate(${x/d*m-1.200}px,${y/d*m-1}px)`}},{passive:true});
