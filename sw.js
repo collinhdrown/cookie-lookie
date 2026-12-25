@@ -2,7 +2,7 @@
 // The page and every recipe are saved on the first visit. Cookie pictures are saved as they are seen, and the page draws any that are missing.
 // Each time the app opens it looks for a newer page and newer recipes, and shows them the next time it opens,
 // so there is nothing to change in this file when you edit a recipe.
-const SHELL = 'cookie-lookie-shell-13', PICTURES = 'cookie-lookie-drawings-3', READER = 'cookie-lookie-reader-1';
+const SHELL = 'cookie-lookie-shell-13', PICTURES = 'cookie-lookie-drawings-4', READER = 'cookie-lookie-reader-1';
 const FILES = [
   './',
   'recipes.json',
@@ -53,7 +53,14 @@ self.addEventListener('fetch', e => {
       const box = await caches.open(path.startsWith('reader/') ? READER : PICTURES), old = await box.match(request);
       if (old) return old;
       const r = await fetch(request);
-      if (r.ok) e.waitUntil(box.put(request, r.clone()));
+      if (r.ok) {
+        const copy = r.clone();
+        // Each picture's address ends in a tag that changes when the drawing does, so drop any older copy of the same one
+        e.waitUntil((async () => {
+          for (const k of await box.keys(request, { ignoreSearch: true })) if (k.url !== request.url) await box.delete(k);
+          await box.put(request, copy);
+        })());
+      }
       return r;
     })());
     return;

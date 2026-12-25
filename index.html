@@ -149,9 +149,11 @@ dialog .oops:empty{display:none}
 .bitsy{display:flex;flex-wrap:wrap;gap:4px 18px}.bitsy label{display:flex;align-items:center;gap:9px;min-height:40px;cursor:pointer}
 @media(max-width:620px){.look{grid-template-columns:minmax(0,1fr);gap:14px}.look>.pic{position:static;max-width:240px}}
 .own .acts{margin-top:26px}.yours{margin-top:26px}.yours h3{font-size:26px;margin-bottom:12px}.yours .kin{grid-template-columns:repeat(2,minmax(0,1fr))}.yours .kin a{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:center}.yours .kin b{margin:0}.yours .kin .pic{background:var(--paper)}@media(max-width:620px){.yours .kin{grid-template-columns:minmax(0,1fr)}}
-.star{position:absolute;z-index:1;top:9px;left:14px;font:400 21px/1.3 var(--hand);-webkit-text-stroke:.4px;white-space:nowrap;pointer-events:none}.favs .star{left:50px}
-@media(max-width:760px){.star{top:5px;left:11px;font-size:18px}.favs .star{left:43px;top:8px;font-size:clamp(13px,3.75vw,17px)}.card:has(.star) .pic img{transform:scale(.88) translate(-2%,8%)}}
-.rated{margin:8px 0 0;font:400 29px/1.2 var(--hand);-webkit-text-stroke:.4px}
+/* runs across the corner, like a ribbon; the folder button on Favorites sits beside the heart to leave it room */
+.star{position:absolute;z-index:1;top:52px;left:47px;font:400 22px/1 var(--hand);-webkit-text-stroke:.8px;word-spacing:-.22em;white-space:nowrap;pointer-events:none;transform:translate(-50%,-50%) rotate(-45deg)}.favs .tuck{left:auto;right:44px}
+.favs .pic img,.card:has(.star) .pic img{transform:scale(.86) translate(3%,8%)}@media(hover:hover){.favs .card:hover .pic img,.card:has(.star):hover .pic img{transform:scale(.9) translate(2.5%,5.5%)}}
+@media(max-width:760px){.star{top:45px;left:40px;font-size:19px}.favs .tuck{right:40px}.favs .pic img,.favs .card:hover .pic img,.card:has(.star) .pic img,.card:has(.star):hover .pic img{transform:scale(.78) translate(8.5%,12%)}}
+.rated{margin:8px 0 0;font:400 31px/1.2 var(--hand);-webkit-text-stroke:.8px;letter-spacing:.2px}
 .picked{display:flex;flex-wrap:wrap;gap:8px;margin:-2px 0 14px}.picked:empty{display:none}
 .picked button{min-height:40px;border:1.6px solid var(--ink);border-radius:99px;background:var(--paper);padding:3px 14px;font-size:17px}
 .picked .all{border:0;background:none;padding-inline:6px;text-decoration:underline;text-underline-offset:3px}
@@ -651,11 +653,11 @@ root.insertAdjacentHTML('afterbegin',`<defs>${D}<filter id="pen" x="-5%" y="-5%"
 const g=doc.createElementNS(NS,'g');g.setAttribute('filter','url(#pen)');for(const c of[...root.childNodes])if(c.nodeName!=='defs')g.append(c);
 if(o.ground!==0){const y=o.ground||262,p=doc.createElementNS(NS,'path');let d='';const r=(i,k)=>((Math.sin((i+seed)*k)*1e4)%1+1)%1;for(let i=0;i<7;i++){const a=34+r(i,1.7)*70,b=290+r(i,2.9)*78;d+=`M${a} ${y-14+i*4.6}Q${(a+b)/2} ${y-14+i*4.6+(r(i,3.3)-.5)*7} ${b} ${y-15+i*4.6}`}p.setAttribute('d',d);p.setAttribute('stroke',INK);p.setAttribute('stroke-width',1.5);p.setAttribute('fill','none');p.setAttribute('opacity','.85');g.prepend(p)}
 if(washed){const w=doc.createElementNS(NS,'g');w.setAttribute('filter','url(#pen)');w.setAttribute('transform','translate(4 3)');w.append(washed);root.append(w);g.setAttribute('style','mix-blend-mode:darken')}root.append(g);return new XMLSerializer().serializeToString(root)};
-// DRAWN is the folder with a ready-made picture of every drawing. Without one (a new recipe, or no internet) the cookie is drawn right here, just before it is seen
+// DRAWN is the folder with a ready-made picture of every drawing (pv changes when a drawing does, so no one is left with an old copy). Without one (a new recipe, or no internet) the cookie is drawn right here, just before it is seen
 const DRAWN='drawings/';
 const ink=i=>{const r=i._r;i.src='data:image/svg+xml,'+encodeURIComponent(inked(art(r).replace('<svg ','<svg width="800" height="600" '),undefined,undefined,{seed:r.id.length*7+r.id.charCodeAt(1),color:1}))},near=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){near.unobserve(e.target);ink(e.target)}},{rootMargin:'700px'});
 const alt=r=>`Drawing of ${r.name.toLowerCase()}`,sketch=(r,now)=>{const i=el('img',{alt:alt(r)});i._r=r;now?ink(i):near.observe(i);return i};
-const pic=(r,big)=>{if(!DRAWN||r.own)return sketch(r,big);const small=DRAWN+r.id+'.webp',i=el('img',{alt:alt(r)});if(big)i.style.backgroundImage=`url(${small})`;else i.loading='lazy';i.decoding='async';i.onerror=()=>i.replaceWith(sketch(r,big));i.src=big?DRAWN+'big/'+r.id+'.webp':small;return i};
+const pic=(r,big)=>{if(!DRAWN||r.own)return sketch(r,big);const v='.webp'+(r.pv?'?'+r.pv:''),small=DRAWN+r.id+v,i=el('img',{alt:alt(r)});if(big)i.style.backgroundImage=`url(${small})`;else i.loading='lazy';i.decoding='async';i.onerror=()=>i.replaceWith(sketch(r,big));i.src=big?DRAWN+'big/'+r.id+v:small;return i};
 
 /* ---- list ---- */
 const heart=(r,say)=>{const b=el('button',{type:'button',class:say?'btn':'heart','data-f':r.id,'aria-pressed':String(fav.has(r.id))});if(say){b.dataset.say='1';b.append(fav.has(r.id)?'Saved to favorites':'Save to favorites')}else{b.setAttribute('aria-label',`Favorite ${r.name}`);b.innerHTML=HEART}b.onclick=()=>toggleFav(r.id);return b};
