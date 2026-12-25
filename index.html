@@ -145,7 +145,7 @@ dialog .oops:empty{display:none}
 @media(max-width:560px){.grid{gap:12px}.card h3{font-size:20px}.card p{font-size:15.5px}.main{padding-block:8px 48px}.tools{gap:8px 14px;margin-bottom:12px}}
 </style>
 <main class="wrap">
-<div class="topbar" id="topbar" hidden><a class="btn" id="back" href="#all">← Back to cookies</a></div>
+<div class="topbar" id="topbar" hidden><a class="btn" id="back" href="#all">← Back to cookies</a><button type="button" class="btn" id="seeall" hidden>See all results</button></div>
 <div class="main" id="list">
 <section aria-label="Cookies"><nav class="folders" id="folders" aria-label="Folders" hidden></nav><div class="tools"><h2 id="count" aria-live="polite">Opening the cookie box…</h2>
 <button class="btn dash" id="newf" type="button" hidden>+ New folder</button>
@@ -652,10 +652,10 @@ $('grid').replaceChildren(...hit.map(r=>cards[r.id]));
 const n=hit.length,word=n===1?'cookie':'cookies';$('count').textContent=here?(n?`${n} ${word}`:here.name):only?(n?`${n} favorite${n===1?'':'s'}`:'Favorites'):n===R.length?`All ${n} cookies`:`${n} ${word}`;
 const pk=$('picked');pk.replaceChildren(...Object.entries(st.pick).flatMap(([k,a])=>a.map(v=>{const b=el('button',{type:'button','aria-label':`Remove filter ${label(k,v)}`},label(k,v)+' ×');b.onclick=()=>togglePick(k,v);return b})));
 if(count()){const b=el('button',{type:'button',class:'all'},'Clear filters');b.onclick=()=>{st.pick={};draw()};pk.append(b)}
-$('clearq').hidden=!st.q;$('lucky').hidden=only||n<2;
+$('clearq').hidden=!st.q;$('lucky').hidden=only||n<2;const asked=view==='all'&&!!st.q.trim();$('seeall').hidden=!asked;if(view==='all')$('topbar').hidden=!asked;
 const e=$('empty');e.hidden=!!n;if(!n&&here&&!inside(here).length)e.replaceChildren(el('h3',{},'Nothing in here yet'),el('p',{},(fav.size?'Pick from your favorites, or open':'Open')+' any cookie, tap Save and choose this folder.'),...(fav.size?[btn('Add cookies',1,()=>fillFolder(here))]:[]));
 else if(!n){const none=only&&!fav.size;const b=btn('Clear search and filters',1,()=>{st.q=$('q').value='';st.pick={};draw()});
-e.replaceChildren(el('h3',{},none?'No favorites yet':'No cookies match that'),el('p',{},none?'Tap the heart on any cookie to keep it here.':st.q?`Nothing fits “${st.q}”${count()?' with these filters':''}. Try one word, like lemon or oat.`:'Try taking off a filter.'),...(none?[]:[b]))}
+e.replaceChildren(el('h3',{},none?'No favorites yet':'No cookies match that'),el('p',{},none?'Tap the heart on any cookie to keep it here.':st.q?`Nothing fits “${st.q}”${count()?' with these filters':''}. Try one word, like lemon or oat.`:'Try taking off a filter.'),...(none||view==='all'&&st.q.trim()?[]:[b]))}
 snap()};
 
 /* ---- recipe ---- */
@@ -707,13 +707,14 @@ const route=first=>{let h=decodeURIComponent(location.hash.slice(1));folder='';i
 if(was&&!away(was)&&!list){st.y=scrollY;st.of=was}view=next;if(!r){from=view+(folder?'/'+folder:'');paintAll=()=>{}}undo=null;shut();
 for(const i of['list','find','filters'])$(i).hidden=!list;$('rec').hidden=!r;for(const i of document.querySelectorAll('.top'))i.hidden=!!r;$('shop').hidden=view!=='shopping-list';$('favlink').classList.toggle('on',view==='favorites');$('shoplink').classList.toggle('on',view==='shopping-list');
 document.title=r?`${r.name} · Cookie Lookie`:view==='shopping-list'?'Shopping list · Cookie Lookie':'Cookie Lookie';
-$('topbar').hidden=view==='all';$('topbar').classList.toggle('on-list',list);$('topbar').classList.toggle('slim',view==='shopping-list');$('newf').hidden=view!=='favorites';$('newf').parentNode.classList.toggle('near',view==='favorites');const b=$('back');b.href='#'+(r?from:'all');b.textContent=!r?'← Back to cookies':from==='favorites'?'← Back to favorites':from.startsWith('favorites/')?'← Back to '+(folderOf(from.slice(10))?.name||'favorites'):from==='shopping-list'?'← Back to shopping list':'← Back to cookies';seat();
+$('seeall').hidden=true;$('back').hidden=view==='all';$('topbar').hidden=view==='all';$('topbar').classList.toggle('on-list',list);$('topbar').classList.toggle('slim',view==='shopping-list');$('newf').hidden=view!=='favorites';$('newf').parentNode.classList.toggle('near',view==='favorites');const b=$('back');b.href='#'+(r?from:'all');b.textContent=!r?'← Back to cookies':from==='favorites'?'← Back to favorites':from.startsWith('favorites/')?'← Back to '+(folderOf(from.slice(10))?.name||'favorites'):from==='shopping-list'?'← Back to shopping list':'← Back to cookies';seat();
 if(list){draw();if(was==='favorites'&&view===was&&!first)return;scrollTo(0,first||away(was)&&st.of===view?st.y:0);return}if(r)recipe(r);else shop();scrollTo(0,0);if(!first)$(r?'rec':'shop').focus({preventScroll:true})};
 const snap=()=>window.claude?.hot?.snapshot?.(()=>({q:st.q,pick:st.pick,sort:st.sort,y:away(view)?st.y:scrollY,of:st.of,bag,shelf}));
-$('q').oninput=e=>{st.q=e.target.value;draw();if(scrollY>$('list').offsetTop)scrollTo(0,$('list').offsetTop-$('find').offsetHeight)};
+$('q').oninput=e=>{st.q=e.target.value;draw();const top=$($('topbar').hidden?'list':'topbar').offsetTop;if(scrollY>top)scrollTo(0,top-$('find').offsetHeight)};
 $('q').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 $('clearq').onclick=()=>{st.q=$('q').value='';draw();$('q').focus()};$('sort').onchange=e=>{st.sort=e.target.value;draw()};
 $('lucky').onclick=()=>{const c=$('grid').querySelectorAll('.card a');location.hash=c[Math.floor(Math.random()*c.length)].hash};
+$('seeall').onclick=()=>{st.q=$('q').value='';st.pick={};draw();scrollTo(0,0);$('q').blur()};
 $('home').onclick=()=>{st.q=$('q').value='';st.pick={};st.y=0;if(view==='all')draw()};
 addEventListener('pointermove',e=>{for(const c of document.querySelectorAll('.eye')){const b=c.getBoundingClientRect(),x=e.clientX-b.x-b.width/2,y=e.clientY-b.y-b.height/2,d=Math.hypot(x,y)||1,m=Math.min(2.600,d/30);c.style.transform=`translate(${x/d*m-1.200}px,${y/d*m-1}px)`}},{passive:true});
 // Once the categories have scrolled away, the search bar that stays gets a line under it
